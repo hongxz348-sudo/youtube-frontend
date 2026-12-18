@@ -1,6 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react"
 import { ChevronDown, Settings2, ThumbsDown, ThumbsUp } from "lucide-react"
-import { useParams } from "react-router-dom"
 import UpNextCard from "@/components/watch/UpNextCard"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
@@ -11,7 +9,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { QUALITIES, fetchVideoById, fetchVideos, getVideoSrc } from "@/services/videoService"
 import { cn } from "@/lib/utils"
 
 function qualityLabel(q) {
@@ -20,56 +17,7 @@ function qualityLabel(q) {
 }
 
 export default function Watch() {
-  const { id } = useParams()
-  const [video, setVideo] = useState(null)
-  const [allVideos, setAllVideos] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [subscribed, setSubscribed] = useState(false)
-  const [liked, setLiked] = useState(false)
-  const [disliked, setDisliked] = useState(false)
-  const [expanded, setExpanded] = useState(false)
-  const [quality, setQuality] = useState("auto")
-
-  const playerRef = useRef(null)
-  const pendingTimeRef = useRef(null)
-
-  useEffect(() => {
-    let alive = true
-    Promise.all([fetchVideoById(id), fetchVideos()]).then(([current, all]) => {
-      if (!alive) return
-      setVideo(current)
-      setAllVideos(all)
-      setLoading(false)
-    })
-    return () => {
-      alive = false
-    }
-  }, [id])
-
-  const upNext = useMemo(() => {
-    if (!video) return []
-    const rest = allVideos.filter((v) => String(v.id) !== String(video.id))
-    return [
-      ...rest.filter((v) => v.category === video.category),
-      ...rest.filter((v) => v.category !== video.category),
-    ]
-  }, [allVideos, video])
-
-  const handleQualityChange = (next) => {
-    pendingTimeRef.current = playerRef.current?.currentTime ?? null
-    setQuality(next)
-  }
-
-  const restoreTime = (e) => {
-    if (pendingTimeRef.current != null) {
-      try {
-        e.currentTarget.currentTime = pendingTimeRef.current
-      } catch {
-        // ignore — metadata not ready
-      }
-      pendingTimeRef.current = null
-    }
-  }
+ 
 
   if (loading || !video) {
     return (

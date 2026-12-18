@@ -1,39 +1,39 @@
-import { Link } from "react-router-dom"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Badge } from "@/components/ui/badge"
+import { Link } from "react-router-dom";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 export default function VideoCard({ video }) {
+  const uploadedDate = new Date(video.createdAt).toLocaleDateString();
+
   return (
-    <Link to={`/watch/${video.id}`} className="block min-w-0 transition-smooth">
-      <div className="relative block overflow-hidden rounded-xl bg-base group">
+    <Link to={`/watch/${video.id}`} className="group block min-w-0">
+      <div className="overflow-hidden rounded-xl bg-base">
         <img
-          src={video.thumbnail}
+          src={video.thumbnailUrl}
           alt={video.title}
           loading="lazy"
           className="aspect-video w-full object-cover transition-transform duration-300 group-hover:scale-105"
         />
-        {video.isLive ? (
-          <Badge variant="live" className="absolute bottom-2 left-2">Live</Badge>
-        ) : (
-          <Badge className="absolute bottom-2 right-2">{video.duration}</Badge>
-        )}
       </div>
 
-      <div className="flex gap-3 pt-2.5">
-        <Avatar className="h-8 w-8 shrink-0">
-          <AvatarImage src={video.channelAvatar} alt={video.channel} />
-          <AvatarFallback>{video.channel.slice(0, 1)}</AvatarFallback>
+      <div className="flex gap-3 pt-3">
+        <Avatar className="h-9 w-9 shrink-0">
+          <AvatarFallback>
+            {video.uploaderName?.charAt(0).toUpperCase() || "U"}
+          </AvatarFallback>
         </Avatar>
+
         <div className="min-w-0">
-          <h3 className="line-clamp-2 text-[14px] font-medium leading-snug text-ink group-hover:text-ink/90">
+          <h3 className="line-clamp-2 text-sm font-medium text-ink">
             {video.title}
           </h3>
-          <p className="mt-1 block truncate text-[12px] text-ink-soft">{video.channel}</p>
-          <p className="block truncate text-[12px] text-ink-soft">
-            {video.views} · {video.uploadedAt}
+
+          <p className="mt-1 truncate text-xs text-ink-soft">
+            {video.uploaderName}
           </p>
+
+          <p className="mt-1 text-xs text-ink-soft">{uploadedDate}</p>
         </div>
       </div>
     </Link>
-  )
+  );
 }

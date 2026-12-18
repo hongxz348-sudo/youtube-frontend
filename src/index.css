@@ -11,9 +11,9 @@
 ======================================== */
 
 html {
+  overflow-y: scroll;
   scrollbar-gutter: stable;
 }
-
 body {
   margin: 0;
   min-height: 100vh;
@@ -23,9 +23,12 @@ body {
   color: var(--ink);
 }
 
-/* ========================================
-   2. TAILWIND THEME
-======================================== */
+
+body[data-scroll-locked][data-scroll-locked] {
+  margin-right: 0 !important;
+  padding-right: 0 !important;
+}
+
 
 @theme {
   --color-base: var(--base);
