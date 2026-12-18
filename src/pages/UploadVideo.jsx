@@ -5,9 +5,9 @@ import {
   Image as ImageIcon,
   Loader2,
   Upload,
-  Video,
   X,
 } from "lucide-react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -150,7 +150,8 @@ export default function UploadVideo() {
     }
 
     try {
-      setUploadStatus("uploading"); 
+
+      setUploadStatus("uploading");
       setUploadProgress(0);
       setErrors({});
 
@@ -160,6 +161,10 @@ export default function UploadVideo() {
 
       setUploadProgress(100);
       setUploadStatus("uploaded");
+
+      toast.success("Video uploaded successfully!");
+
+      navigate("/");
     } catch (error) {
       setUploadStatus("idle");
 
@@ -168,34 +173,24 @@ export default function UploadVideo() {
           error.response?.data?.message ||
           "Something went wrong while uploading.",
       });
+
+      toast.error("Video upload failed.");
     }
   };
 
-  // Form width
-  const containerStyle = {
-    width: "100%",
-    maxWidth: "730px",
-    marginLeft: "auto",
-    marginRight: "auto",
-    padding: "32px 20px",
-    boxSizing: "border-box",
-  };
-
   return (
-    <main style={containerStyle}>
-      <div className="mb-8">
-        <p className="text-sm text-ink-soft">Upload a video</p>
-
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
-          Share something new
+    <main className="mx-auto w-full max-w-[760px] px-4 py-6 sm:px-6 sm:py-10">
+      <div className="mb-6">
+        <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+          Upload video
         </h1>
-
-        <p className="mt-2 text-sm text-ink-soft">
-          Upload your video and share it with others.
-        </p>
       </div>
 
-      <form onSubmit={handleSubmit} noValidate>
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        className="rounded-2xl border border-line/70 bg-surface p-5 shadow-sm sm:p-7"
+      >
         <div className="space-y-7">
           {/* Video Upload */}
           <div className="space-y-3">
@@ -237,20 +232,15 @@ export default function UploadVideo() {
             ) : (
               <label
                 htmlFor="video-file"
-                style={{ minHeight: "300px" }}
-                className="flex w-full cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-line bg-surface px-6 text-center transition-colors hover:border-primary"
+                className="flex min-h-56 w-full cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-line bg-base px-6 text-center transition-colors hover:border-primary"
               >
-                <span className="mb-5 flex size-16 items-center justify-center rounded-full bg-surface-strong">
-                  <Upload className="size-7 text-ink-soft" />
+                <span className="mb-4 flex size-14 items-center justify-center rounded-full bg-surface-strong">
+                  <Upload className="size-6 text-ink-soft" />
                 </span>
 
                 <span className="font-medium text-ink">Choose a video</span>
 
-                <span className="mt-2 text-sm text-ink-soft">
-                  Select your video file to upload
-                </span>
-
-                <span className="mt-3 text-xs text-ink-soft">
+                <span className="mt-2 text-xs text-ink-soft">
                   MP4, WebM or MOV · Max 500 MB
                 </span>
               </label>
@@ -308,8 +298,7 @@ export default function UploadVideo() {
             ) : (
               <label
                 htmlFor="thumbnail"
-                style={{ minHeight: "160px" }}
-                className="flex w-full cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-line bg-surface transition-colors hover:border-primary"
+                className="flex min-h-36 w-full cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-line bg-base transition-colors hover:border-primary"
               >
                 <ImageIcon className="size-8 text-ink-soft" />
 
@@ -369,7 +358,6 @@ export default function UploadVideo() {
             )}
           </div>
 
-          {/* Description */}
           <div className="space-y-2">
             <Label htmlFor="description" className="text-sm text-ink">
               Description
@@ -414,15 +402,6 @@ export default function UploadVideo() {
               </SelectContent>
             </Select>
 
-            <p className="text-xs text-ink-soft mt-4">
-              {visibility === "PUBLIC" &&
-                "Anyone can find and watch this video."}
-
-              {visibility === "UNLISTED" &&
-                "Only people with the video link can watch."}
-
-              {visibility === "PRIVATE" && "Only you can watch this video."}
-            </p>
           </div>
 
           {/* Upload Progress */}

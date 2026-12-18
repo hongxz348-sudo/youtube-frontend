@@ -1,140 +1,145 @@
-import { ChevronDown, Settings2, ThumbsDown, ThumbsUp } from "lucide-react"
-import UpNextCard from "@/components/watch/UpNextCard"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Button } from "@/components/ui/button"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
-import { cn } from "@/lib/utils"
+import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { X } from "lucide-react";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import videoService from "@/services/videoService";
 
-function qualityLabel(q) {
-  if (q === "auto") return "Auto"
-  return q === "1080" ? "1080p HD" : `${q}p`
+function getMediaUrl(path) {
+  if (!path) return "";
+
+  // If backend already returns a complete URL
+  if (path.startsWith("http://") || path.startsWith("https://")) {
+    return path;
+  }
+
+  const apiBaseUrl = import.meta.env.VITE_API_URL;
+
+  const backendOrigin = apiBaseUrl?.startsWith("http")
+    ? new URL(apiBaseUrl).origin
+    : window.location.origin;
+
+  return new URL(path, backendOrigin).toString();
 }
 
 export default function Watch() {
- 
+  const { id } = useParams();
 
-  if (loading || !video) {
+  const [video, setVideo] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    const fetchVideo = async () => {
+      try {
+        setLoading(true);
+        setError("");
+        const data = await videoService.getVideoById(id);
+
+        if (active) {
+          setVideo(data);
+        }
+      } catch (err) {
+        if (active) {
+          setError(err.response?.data?.message || "Failed to load video.");
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchVideo();
+
+    return () => {
+      active = false;
+    };
+  }, [id]);
+
+  if (loading) {
     return (
-      <div className="mx-auto w-full max-w-[1400px] px-4 py-5 sm:px-6">
+      <div className="mx-auto w-full max-w-[1100px] px-4 py-5">
         <div className="animate-pulse">
-          <div className="aspect-video w-full rounded-xl bg-surface-strong" />
+          <div className="aspect-video rounded-xl bg-surface-strong" />
           <div className="mt-5 h-6 w-2/3 rounded bg-surface-strong" />
-          <div className="mt-4 h-4 w-1/3 rounded bg-surface-strong" />
+          <div className="mt-3 h-4 w-1/3 rounded bg-surface-strong" />
         </div>
       </div>
-    )
+    );
   }
 
+  if (error || !video) {
+    return (
+      <div className="mx-auto max-w-[1100px] px-4 py-10">
+        <p className="text-center text-red-500">
+          {error || "Video not found."}
+        </p>
+      </div>
+    );
+  }
+
+  const videoUrl = getMediaUrl(video.videoUrl);
+  const thumbnailUrl = getMediaUrl(video.thumbnailUrl);
+
   return (
-    <div className="mx-auto w-full max-w-[1400px] px-4 py-5 sm:px-6">
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="min-w-0">
-          <div className="mb-3 flex justify-end">
-            <Select value={quality} onValueChange={handleQualityChange}>
-              <SelectTrigger className="h-8 bg-base text-xs" aria-label="Playback quality">
-                <Settings2 className="h-3.5 w-3.5 text-ink-soft" />
-                <span className="text-ink-soft">Quality</span>
-                <SelectValue placeholder="Auto" />
-              </SelectTrigger>
-              <SelectContent align="end">
-                {QUALITIES.map((q) => (
-                  <SelectItem key={q} value={q}>
-                    {q === "auto" ? "Auto — recommended" : qualityLabel(q)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+    <div className="mx-auto w-full max-w-[1180px] px-4 py-5 sm:px-6 sm:py-7">
+      <div className="relative overflow-hidden rounded-2xl bg-black shadow-lg ring-1 ring-line/70">
+        <video
+          key={video.id}
+          src={videoUrl}
+          poster={thumbnailUrl || undefined}
+          controls
+          playsInline
+          preload="metadata"
+          className="aspect-video w-full bg-black object-contain"
+        />
 
-          <div className="overflow-hidden rounded-xl bg-black ring-1 ring-line">
-            <video
-              ref={playerRef}
-              key={`${video.id}-${quality}`}
-              src={getVideoSrc(video, quality)}
-              poster={video.thumbnail}
-              controls
-              autoPlay
-              playsInline
-              onLoadedMetadata={restoreTime}
-              className="aspect-video w-full bg-black"
-            />
-          </div>
+        <Link
+          to="/"
+          aria-label="Exit video and go to home"
+          className="absolute right-3 top-3 z-10 inline-flex items-center gap-2 rounded-full bg-black/75 px-3 py-2 text-sm font-medium text-white shadow-md backdrop-blur-sm transition-colors hover:bg-black/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+        >
+          <X className="size-4" aria-hidden="true" />
+          <span>Exit</span>
+        </Link>
+      </div>
 
-          <h1 className="mt-4 text-lg font-bold leading-snug text-ink sm:text-xl">{video.title}</h1>
+      <div className="px-1 pt-5 sm:px-0">
+        <h1 className="text-xl font-semibold leading-snug text-ink sm:text-2xl">
+          {video.title}
+        </h1>
 
-          <div className="mt-3 flex flex-wrap items-center gap-4">
-            <div className="flex items-center gap-3">
-              <Avatar className="h-10 w-10">
-                <AvatarImage src={video.channelAvatar} alt={video.channel} />
-                <AvatarFallback>{video.channel.slice(0, 1)}</AvatarFallback>
-              </Avatar>
-              <div className="leading-tight">
-                <p className="text-[15px] font-semibold text-ink">{video.channel}</p>
-                <p className="text-xs text-ink-soft">{video.subscribers}</p>
-              </div>
-              <Button onClick={() => setSubscribed((v) => !v)} variant={subscribed ? "secondary" : "default"} className="ml-2">
-                {subscribed ? "Subscribed" : "Subscribe"}
-              </Button>
-            </div>
+        <div className="mt-4 flex items-center gap-3">
+          <Avatar className="h-11 w-11 ring-1 ring-line">
+            <AvatarFallback className="bg-surface-strong text-sm">
+              {video.uploaderName?.charAt(0).toUpperCase() || "U"}
+            </AvatarFallback>
+          </Avatar>
 
-            <div className="ml-auto flex items-center overflow-hidden rounded-full bg-surface">
-              <button
-                onClick={() => {
-                  setLiked((v) => !v)
-                  setDisliked(false)
-                }}
-                className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-ink transition-colors hover:bg-surface-strong"
-                aria-label="Like video"
-              >
-                <ThumbsUp className={cn("h-4 w-4", liked && "text-primary")} />
-                <span className="font-medium">{video.likes}</span>
-              </button>
-              <span className="h-5 w-px bg-line" />
-              <button
-                onClick={() => {
-                  setDisliked((v) => !v)
-                  setLiked(false)
-                }}
-                className="px-3 py-2 text-ink transition-colors hover:bg-surface-strong"
-                aria-label="Dislike video"
-              >
-                <ThumbsDown className={cn("h-4 w-4", disliked && "text-primary")} />
-              </button>
-            </div>
-          </div>
-
-          <div className="mt-4 rounded-xl bg-surface p-4 text-sm">
-            <p className="font-medium text-ink">
-              {video.views} · {video.uploadedAt}
+          <div className="min-w-0">
+            <p className="text-xs font-medium uppercase tracking-wide text-ink-soft">
+              Channel
             </p>
-            <p className={cn("mt-1.5 whitespace-pre-line leading-relaxed text-ink", !expanded && "line-clamp-2")}>
-              {video.description}
+            <p className="truncate text-sm font-semibold text-ink">
+              {video.uploaderName || "Unknown uploader"}
             </p>
-            <button
-              onClick={() => setExpanded((v) => !v)}
-              className="mt-2 flex items-center gap-1 font-medium text-ink hover:text-primary"
-            >
-              {expanded ? "Show less" : "…more"}
-              <ChevronDown className={cn("h-4 w-4 transition-transform", expanded && "rotate-180")} />
-            </button>
           </div>
+
+          {video.createdAt && (
+            <p className="ml-auto shrink-0 text-xs text-ink-soft">
+              {new Date(video.createdAt).toLocaleDateString()}
+            </p>
+          )}
         </div>
 
-        <aside className="min-w-0">
-          <h2 className="mb-3 text-base font-semibold text-ink">Up next</h2>
-          <div className="space-y-3.5">
-            {upNext.map((v) => (
-              <UpNextCard key={v.id} video={v} />
-            ))}
+        {video.description && (
+          <div className="mt-5 rounded-2xl border border-line/70 bg-surface p-4 text-sm leading-relaxed text-ink whitespace-pre-line sm:p-5">
+            {video.description}
           </div>
-        </aside>
+        )}
       </div>
     </div>
-  )
+  );
 }

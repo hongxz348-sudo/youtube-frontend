@@ -6,7 +6,6 @@ export const hasApi = Boolean(baseURL);
 const api = axios.create({
   baseURL: baseURL || "/api",
   timeout: 10000,
-  headers: { "Content-Type": "application/json" },
 });
 
 api.interceptors.request.use((config) => {

@@ -13,7 +13,7 @@ const useVideos = () => {
       setError(null);
       const data = await videoService.getAllVideos();
       setVideos(data);
-      console.log(data);
+
     } catch (err) {
       setError(err.response?.data?.message || "Failed to fetch videos");
     } finally {
