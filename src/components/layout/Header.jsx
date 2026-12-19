@@ -38,12 +38,11 @@ function initialsOf(name = "") {
 export default function Header({ query, onQueryChange, dark, onToggleTheme }) {
   const navigate = useNavigate();
   const [mobileSearch, setMobileSearch] = useState(false);
-  const { user,logout,isLoading } = useAuthContext();
+  const { user, logout, isLoading } = useAuthContext();
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-base/90 backdrop-blur-sm">
       <div className="mx-auto w-full max-w-[1600px] px-3 sm:px-6">
         <div className="flex h-16 items-center gap-2 sm:gap-4">
-         
           <button
             onClick={() => navigate("/")}
             className="flex w-70 shrink-0 items-center gap-2 rounded-xl transition-opacity hover:opacity-80"
@@ -146,8 +145,19 @@ export default function Header({ query, onQueryChange, dark, onToggleTheme }) {
                     aria-label="Account menu"
                   >
                     <Avatar className="h-9 w-9">
-                      <AvatarImage src={user.avatar} alt={user.username} />
-                      <AvatarFallback>{initialsOf(user.username)}</AvatarFallback>
+                      <AvatarImage
+                        key={`${user?.profileUrl}-${user?.profileVersion || 0}`}
+                        src={
+                          user?.profilePreviewUrl ||
+                          (user?.profileUrl
+                            ? `${import.meta.env.VITE_API_URL}${user.profileUrl}?v=${user.profileVersion || 0}`
+                            : undefined)
+                        }
+                        alt={user?.username || "User"}
+                      />
+                      <AvatarFallback>
+                        {initialsOf(user?.username)}
+                      </AvatarFallback>
                     </Avatar>
                   </button>
                 </DropdownMenuTrigger>
@@ -197,7 +207,7 @@ export default function Header({ query, onQueryChange, dark, onToggleTheme }) {
                   Sign in
                 </Link>
               </Button>
-             )}
+            )}
           </div>
         </div>
       </div>

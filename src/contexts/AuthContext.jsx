@@ -1,6 +1,7 @@
 import authService from "@/services/authService";
 
 import { createContext, useContext, useEffect, useState } from "react";
+import { toast } from "sonner";
 
 const AuthContext = createContext(null);
 
@@ -39,6 +40,7 @@ export const AuthProvider = ({ children }) => {
   const logout = () => {
     localStorage.removeItem("token");
     setUser(null);
+    toast.success("Account logout successfully!");
   };
 
   const value = {
@@ -46,6 +48,7 @@ export const AuthProvider = ({ children }) => {
     isLoading,
     setIsLogged,
     logout,
+    setUser,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
