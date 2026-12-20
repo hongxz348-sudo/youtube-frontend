@@ -35,10 +35,12 @@ function initialsOf(name = "") {
     .toUpperCase();
 }
 
+
 export default function Header({ query, onQueryChange, dark, onToggleTheme }) {
   const navigate = useNavigate();
   const [mobileSearch, setMobileSearch] = useState(false);
   const { user, logout, isLoading } = useAuthContext();
+
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-base/90 backdrop-blur-sm">
       <div className="mx-auto w-full max-w-[1600px] px-3 sm:px-6">
@@ -146,12 +148,10 @@ export default function Header({ query, onQueryChange, dark, onToggleTheme }) {
                   >
                     <Avatar className="h-9 w-9">
                       <AvatarImage
-                        key={`${user?.profileUrl}-${user?.profileVersion || 0}`}
                         src={
-                          user?.profilePreviewUrl ||
-                          (user?.profileUrl
+                          user?.profileUrl
                             ? `${import.meta.env.VITE_API_URL}${user.profileUrl}?v=${user.profileVersion || 0}`
-                            : undefined)
+                            : undefined
                         }
                         alt={user?.username || "User"}
                       />
@@ -174,7 +174,7 @@ export default function Header({ query, onQueryChange, dark, onToggleTheme }) {
 
                   <DropdownMenuSeparator />
 
-                  <DropdownMenuItem onSelect={() => navigate("/")}>
+                  <DropdownMenuItem onSelect={() => navigate("/dashboard")}>
                     <LayoutDashboard className="mr-2 h-4 w-4" />
                     Dashboard
                   </DropdownMenuItem>

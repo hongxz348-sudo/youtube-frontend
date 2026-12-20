@@ -30,6 +30,7 @@ const useVideos = () => {
     videos,
     isLoading,
     error,
+    refetch: fetchVideos,
   };
 };
 

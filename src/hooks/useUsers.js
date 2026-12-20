@@ -17,24 +17,12 @@ export default function useUser() {
       setError(null);
 
       const updatedUser = await userService.updateUser(formData);
-      const profileFile = formData.get("profile");
-      const profilePreviewUrl =
-        profileFile instanceof File ? URL.createObjectURL(profileFile) : null;
 
-      // Update AuthContext immediately
-      setUser((prevUser) => {
-        if (profilePreviewUrl && prevUser?.profilePreviewUrl) {
-          URL.revokeObjectURL(prevUser.profilePreviewUrl);
-        }
-
-        return {
-          ...prevUser,
-          ...updatedUser,
-          profilePreviewUrl:
-            profilePreviewUrl || prevUser?.profilePreviewUrl || null,
-          profileVersion: Date.now(),
-        };
-      });
+      setUser((currentUser) => ({
+        ...currentUser,
+        ...updatedUser,
+        profileVersion: Date.now(),
+      }));
 
       toast.success("Profile updated successfully!", {
         id: toastId,

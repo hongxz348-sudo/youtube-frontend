@@ -2,12 +2,12 @@ import { useCallback, useState } from "react"
 import { Outlet } from "react-router-dom"
 import Header from "@/components/layout/Header"
 
-export default function Layout() {
+export default function HomeLayout() {
   const [query, setQuery] = useState("")
   const [dark, setDark] = useState(
     () => typeof document !== "undefined" && document.documentElement.classList.contains("dark")
   )
-
+  
   const toggleTheme = useCallback(() => {
     setDark((prev) => {
       const next = !prev

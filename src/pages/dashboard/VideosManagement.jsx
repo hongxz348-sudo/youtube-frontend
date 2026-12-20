@@ -1,0 +1,213 @@
+import { useMemo, useState } from "react";
+import {
+  ExternalLink,
+  FileVideo,
+  Loader2,
+  Pencil,
+  Search,
+  Trash2,
+  Upload,
+} from "lucide-react";
+import { Link } from "react-router-dom";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
+import VideoUpdateDiaglog from "@/components/dashboard/VideoUpdateDiaglog";
+import VisibleBadge from "@/components/dashboard/VisibleBadge";
+import ScrollReveal from "@/components/shared/ScrollReveal";
+import useDashboardVideos from "@/hooks/useDashboardVideos";
+import formatDate from "@/utils/formatDate";
+
+const resolveAssetUrl = (path) => {
+  if (!path) return "";
+  if (/^https?:\/\//i.test(path)) return path;
+  return `${import.meta.env.VITE_API_URL || ""}${path}`;
+};
+
+const VideosManagement = () => {
+  const { videos, isLoading, error, refetch, deleteVideo } =
+    useDashboardVideos();
+
+  const [query, setQuery] = useState("");
+  const [deletingId, setDeletingId] = useState(null);
+  const [selectedVideo, setSelectedVideo] = useState(null);
+
+  const filteredVideos = useMemo(() => {
+    const normalizedQuery = query.trim().toLowerCase();
+
+    if (!normalizedQuery) return videos;
+
+    return videos.filter((video) =>
+      video.title?.toLowerCase().includes(normalizedQuery),
+    );
+  }, [query, videos]);
+
+  const handleDelete = async (video) => {
+    const confirmed = window.confirm(
+      `Delete "${video.title}"? This action cannot be undone.`,
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setDeletingId(video.id);
+
+      await deleteVideo(video.id);
+      toast.success("Video deleted successfully.");
+    } catch (deleteError) {
+      toast.error(
+        deleteError.response?.data?.message ||
+          "Something went wrong while deleting the video.",
+      );
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  return (
+    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-sm font-medium text-[#204BFE]">Dashboard</p>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+            Videos management
+          </h1>
+          <p className="mt-2 text-sm text-ink-soft">
+            Read, update, preview, and delete your uploaded videos.
+          </p>
+        </div>
+
+        <Link
+          to="/upload"
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#204BFE] px-4 text-sm font-semibold text-white transition-colors hover:bg-primary-hover"
+        >
+          <Upload className="size-4" />
+          Upload video
+        </Link>
+      </div>
+
+      <div className="mt-8 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
+        <div className="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div>
+            <h2 className="font-semibold text-ink">All videos</h2>
+            <p className="mt-1 text-xs text-ink-soft">
+              {videos.length} {videos.length === 1 ? "video" : "videos"} total
+            </p>
+          </div>
+
+          <div className="relative w-full sm:w-72">
+            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-soft" />
+            <input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search videos..."
+              className="h-10 w-full rounded-lg border border-line bg-base pl-9 pr-3 text-sm text-ink outline-none transition-colors placeholder:text-ink-soft focus:border-primary"
+            />
+          </div>
+        </div>
+
+        {error && (
+          <div className="m-4 rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-500">
+            {error}
+          </div>
+        )}
+
+        {isLoading ? (
+          <div className="flex items-center justify-center gap-2 px-6 py-16 text-sm text-ink-soft">
+            <Loader2 className="size-5 animate-spin" />
+            Loading videos...
+          </div>
+        ) : filteredVideos.length ? (
+          <div className="divide-y divide-line">
+            {filteredVideos.map((video, index) => (
+              <ScrollReveal key={video.id} delay={(index % 5) * 60}>
+                <div className="flex flex-col gap-4 p-4 transition-colors hover:bg-base/70 sm:flex-row sm:items-center sm:px-6">
+                  <div className="h-20 w-full shrink-0 overflow-hidden rounded-xl bg-surface-strong sm:w-32">
+                    {video.thumbnailUrl ? (
+                      <img
+                        key={`${video.id}-${video.thumbnailVersion}`}
+                        src={`${resolveAssetUrl(video.thumbnailUrl)}?v=${video.thumbnailVersion}`}
+                        alt={video.title}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center">
+                        <FileVideo className="size-6 text-ink-soft" />
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-medium text-ink">
+                      {video.title}
+                    </p>
+                    <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-ink-soft">
+                      <VisibleBadge visibility={video.visibility} />
+                      <span>Uploaded {formatDate(video.createdAt)}</span>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button asChild variant="outline" size="sm">
+                      <Link to={`/watch/${video.id}`}>
+                        <ExternalLink />
+                        View
+                      </Link>
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setSelectedVideo(video)}
+                    >
+                      <Pencil />
+                      Update
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleDelete(video)}
+                      disabled={deletingId === video.id}
+                      className="text-red-500 hover:bg-red-500/10 hover:text-red-500"
+                    >
+                      {deletingId === video.id ? (
+                        <Loader2 className="animate-spin" />
+                      ) : (
+                        <Trash2 />
+                      )}
+                      Delete
+                    </Button>
+                  </div>
+                </div>
+              </ScrollReveal>
+            ))}
+          </div>
+        ) : (
+          <div className="flex flex-col items-center px-6 py-16 text-center">
+            <div className="flex size-12 items-center justify-center rounded-xl bg-surface-strong text-ink-soft">
+              <FileVideo className="size-6" />
+            </div>
+            <h3 className="mt-4 font-medium text-ink">
+              {query ? "No matching videos" : "No videos yet"}
+            </h3>
+            <p className="mt-1 text-sm text-ink-soft">
+              {query
+                ? "Try a different search."
+                : "Upload a video to start your channel."}
+            </p>
+          </div>
+        )}
+      </div>
+
+      <VideoUpdateDiaglog
+        video={selectedVideo}
+        open={Boolean(selectedVideo)}
+        onClose={() => setSelectedVideo(null)}
+        onUpdated={refetch}
+      />
+    </div>
+  );
+};
+
+export default VideosManagement;

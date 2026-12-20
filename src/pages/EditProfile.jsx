@@ -11,7 +11,7 @@ import useUser from "@/hooks/useUsers";
 
 export default function EditProfile() {
   const { user , isLoading } = useAuthContext();
-  const { loading, updateUser, error } = useUser();
+  const { loading, updateUser } = useUser();
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [profile, setProfile] = useState(null);
@@ -65,10 +65,11 @@ export default function EditProfile() {
       }),
     );
 
-    if (profile) {
+    
+    if(profile){
       formData.append("profile", profile);
     }
-
+    
     await updateUser(formData);
   };
 

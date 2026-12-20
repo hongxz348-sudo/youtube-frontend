@@ -23,30 +23,10 @@ const videoService = {
     return response.data;
   },
 
-
-  // Update video information
-  updateVideoInfo: async (id, video) => {
-    const response = await api.put(`/videos/${id}`, video);
+  getVideoById: async (videoId) =>{
+    const response = await api.get(`/videos/${videoId}`);
     return response.data;
-  },
-
-  // Replace video file
-  updateVideoFile: async (id, videoFile) => {
-    const response = await api.put(`/videos/${id}/file`, videoFile);
-    return response.data;
-  },
-
-  // Delete video
-  deleteVideo: async (id) => {
-    const response = await api.delete(`/videos/${id}`);
-    return response.data;
-  },
-
-  // Get video details
-  getVideoById: async (id) => {
-    const response = await api.get(`/videos/${id}`);
-    return response.data;
-  },
+  }
 };
 
 export default videoService;
