@@ -44,13 +44,13 @@ function ToastList() {
     <Toast.Root
       key={item.id}
       toast={item}
-      className="relative flex w-full items-start gap-3 rounded-xl border border-line bg-surface p-4 shadow-xl shadow-black/10 transition-[opacity,transform] duration-200 data-ending-style:translate-x-4 data-ending-style:opacity-0 data-starting-style:translate-x-4 data-starting-style:opacity-0"
+      className="relative flex w-full items-center gap-3 rounded-xl border border-line bg-surface p-4 shadow-xl shadow-black/10 transition-[opacity,transform] duration-200 data-ending-style:translate-x-4 data-ending-style:opacity-0 data-starting-style:translate-x-4 data-starting-style:opacity-0"
     >
-      <Toast.Content className="flex w-full items-start gap-3">
-        <div className="mt-0.5 shrink-0">
+      <Toast.Content className="flex w-full items-center gap-3">
+        <div className="shrink-0">
           {toastIcons[item.type] || toastIcons.info}
         </div>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 self-center">
           <Toast.Title className="text-sm font-semibold text-ink" />
           <Toast.Description className="mt-1 text-sm text-ink-soft" />
         </div>

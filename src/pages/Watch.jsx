@@ -152,7 +152,7 @@ export default function Watch() {
 
         {/* Video Description */}
         {video.description && (
-          <div className="mt-5 rounded-2xl border border-line/70 bg-surface p-4 text-sm leading-relaxed text-ink whitespace-pre-line sm:p-5">
+          <div className="mt-5 rounded-2xl border border-line/70 bg-surface p-4 text-sm leading-4 text-ink whitespace-pre-line sm:p-5">
             {video.description}
           </div>
         )}

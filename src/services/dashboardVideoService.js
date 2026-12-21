@@ -4,9 +4,25 @@ const BASE_URL = "/dashboard/videos";
 
 const dashboardVideoService = {
 
-  getMyVideos: async () => {
-    const response = await api.get(BASE_URL);
-    return response.data;
+  // Fetching videos 
+  getMyVideos: async ({
+      keyword = "",
+      visibility,
+      status,
+      page = 0,
+      size = 10,
+  } = {}) => {
+      const response = await api.get(BASE_URL, {
+          params: {
+              keyword: keyword.trim() || undefined,
+              visibility: visibility || undefined,
+              status: status || undefined,
+              page,
+              size,
+          },
+      });
+
+      return response.data;
   },
 
   // PUT: Update an existing video

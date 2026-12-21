@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+
+import { useEffect, useState } from "react";
 import {
   ExternalLink,
   FileVideo,
@@ -18,6 +19,7 @@ import VisibleBadge from "@/components/dashboard/VisibleBadge";
 import ScrollReveal from "@/components/shared/ScrollReveal";
 import useDashboardVideos from "@/hooks/useDashboardVideos";
 import formatDate from "@/utils/formatDate";
+import Pagination from "@/pages/dashboard/Pagination";
 
 const resolveAssetUrl = (path) => {
   if (!path) return "";
@@ -26,22 +28,30 @@ const resolveAssetUrl = (path) => {
 };
 
 const VideosManagement = () => {
-  const { videos, isLoading, error, refetch, deleteVideo } = useDashboardVideos();
-
   const [query, setQuery] = useState("");
   const [deletingId, setDeletingId] = useState(null);
   const [selectedVideo, setSelectedVideo] = useState(null);
   const [videoToDelete, setVideoToDelete] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
 
-  const filteredVideos = useMemo(() => {
-    const normalizedQuery = query.trim().toLowerCase();
+  // Server-side search and pagination
+  const {
+    videos,
+    totalPages,
+    totalElements,
+    isLoading,
+    error,
+    refetch,
+    deleteVideo,
+  } = useDashboardVideos({
+    keyword: query,
+    currentPage,
+  });
 
-    if (!normalizedQuery) return videos;
-
-    return videos.filter((video) =>
-      video.title?.toLowerCase().includes(normalizedQuery),
-    );
-  }, [query, videos]);
+  // Reset pagination when search keyword changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [query]);
 
   const handleDelete = async (video) => {
     try {
@@ -49,6 +59,9 @@ const VideosManagement = () => {
 
       await deleteVideo(video.id);
       toast.success("Video deleted successfully.");
+
+      // Refresh current page and pagination metadata
+      await refetch();
     } catch (deleteError) {
       toast.error(
         deleteError.response?.data?.message ||
@@ -56,6 +69,7 @@ const VideosManagement = () => {
       );
     } finally {
       setDeletingId(null);
+      setVideoToDelete(null);
     }
   };
 
@@ -74,7 +88,7 @@ const VideosManagement = () => {
 
         <Link
           to="/upload"
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#204BFE] px-4 text-sm font-semibold text-white transition-colors hover:bg-primary-hover"
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#204BFE] px-4 text-sm font-semibold text-white transition-colors hover:bg-primary-hover"
         >
           <Upload className="size-4" />
           Upload video
@@ -86,12 +100,14 @@ const VideosManagement = () => {
           <div>
             <h2 className="font-semibold text-ink">All videos</h2>
             <p className="mt-1 text-xs text-ink-soft">
-              {videos.length} {videos.length === 1 ? "video" : "videos"} total
+              {totalElements}{" "}
+              {totalElements === 1 ? "video" : "videos"} total
             </p>
           </div>
 
           <div className="relative w-full sm:w-72">
             <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-soft" />
+
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
@@ -112,9 +128,9 @@ const VideosManagement = () => {
             <Loader2 className="size-5 animate-spin" />
             Loading videos...
           </div>
-        ) : filteredVideos.length ? (
+        ) : videos.length > 0 ? (
           <div className="divide-y divide-line">
-            {filteredVideos.map((video, index) => (
+            {videos.map((video, index) => (
               <ScrollReveal key={video.id} delay={(index % 5) * 60}>
                 <div className="flex flex-col gap-4 p-4 transition-colors hover:bg-base/70 sm:flex-row sm:items-center sm:px-6">
                   <div className="h-20 w-full shrink-0 overflow-hidden rounded-xl bg-surface-strong sm:w-32">
@@ -136,6 +152,7 @@ const VideosManagement = () => {
                     <p className="truncate font-medium text-ink">
                       {video.title}
                     </p>
+
                     <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-ink-soft">
                       <VisibleBadge visibility={video.visibility} />
                       <span>Uploaded {formatDate(video.createdAt)}</span>
@@ -149,6 +166,7 @@ const VideosManagement = () => {
                         View
                       </Link>
                     </Button>
+
                     <Button
                       type="button"
                       variant="outline"
@@ -158,6 +176,7 @@ const VideosManagement = () => {
                       <Pencil />
                       Update
                     </Button>
+
                     <Button
                       type="button"
                       variant="outline"
@@ -183,9 +202,11 @@ const VideosManagement = () => {
             <div className="flex size-12 items-center justify-center rounded-xl bg-surface-strong text-ink-soft">
               <FileVideo className="size-6" />
             </div>
+
             <h3 className="mt-4 font-medium text-ink">
               {query ? "No matching videos" : "No videos yet"}
             </h3>
+
             <p className="mt-1 text-sm text-ink-soft">
               {query
                 ? "Try a different search."
@@ -193,6 +214,12 @@ const VideosManagement = () => {
             </p>
           </div>
         )}
+
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={setCurrentPage}
+        />
       </div>
 
       <VideoUpdateDiaglog
@@ -205,7 +232,9 @@ const VideosManagement = () => {
       <DeleteVideoDialog
         video={videoToDelete}
         open={Boolean(videoToDelete)}
-        isDeleting={Boolean(videoToDelete && deletingId === videoToDelete.id)}
+        isDeleting={Boolean(
+          videoToDelete && deletingId === videoToDelete.id
+        )}
         onClose={() => setVideoToDelete(null)}
         onConfirm={() => {
           if (videoToDelete) handleDelete(videoToDelete);

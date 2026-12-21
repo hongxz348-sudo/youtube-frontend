@@ -1,26 +1,59 @@
 import { useCallback, useEffect, useState } from "react";
 import dashboardVideoService from "@/services/dashboardVideoService";
 
-export default function useDashboardVideos() {
+const PAGE_SIZE = 5;
+const DEBOUNCE_DELAY = 500;
+
+export default function useDashboardVideos({
+  keyword = "",
+  visibility,
+  status,
+  currentPage = 1,
+} = {}) {
   const [videos, setVideos] = useState([]);
+  const [totalPages, setTotalPages] = useState(0);
+  const [totalElements, setTotalElements] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // GET: Fetch authenticated user's videos
+
+  const [debouncedKeyword, setDebouncedKeyword] = useState(keyword.trim());
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedKeyword(keyword.trim());
+    }, DEBOUNCE_DELAY);
+
+    return () => clearTimeout(timer);
+  }, [keyword]);
+
+
+  
   const refetch = useCallback(async () => {
     setIsLoading(true);
     setError(null);
 
     try {
-      const data = await dashboardVideoService.getMyVideos();
+      const data = await dashboardVideoService.getMyVideos({
+        keyword: debouncedKeyword,
+        visibility,
+        status,
+        page: currentPage - 1,
+        size: PAGE_SIZE,
+      });
+
       const version = Date.now();
 
       setVideos(
-        data.map((video) => ({
+        data.content.map((video) => ({
           ...video,
           thumbnailVersion: version,
         })),
       );
+
+      setTotalPages(data.totalPages);
+      setTotalElements(data.totalElements);
+
       return data;
     } catch (err) {
       const message =
@@ -31,7 +64,8 @@ export default function useDashboardVideos() {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [debouncedKeyword, visibility, status, currentPage]);
+
 
   // PUT: Update video
   const updateVideo = async (id, request, videoFile, thumbnailFile) => {
@@ -56,6 +90,7 @@ export default function useDashboardVideos() {
     }
   };
 
+  
   // DELETE: Delete video
   const deleteVideo = async (id) => {
     setError(null);
@@ -80,6 +115,8 @@ export default function useDashboardVideos() {
 
   return {
     videos,
+    totalPages,
+    totalElements,
     isLoading,
     error,
     refetch,
