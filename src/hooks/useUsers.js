@@ -1,7 +1,7 @@
 import { useAuthContext } from "@/contexts/AuthContext";
 import userService from "@/services/userService";
 import { useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 
 export default function useUser() {
   const { setUser } = useAuthContext();

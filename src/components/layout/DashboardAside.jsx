@@ -57,7 +57,7 @@ const DashboardAside = () => {
         <div className="hidden md:mt-auto md:block">
           <Link
             to="/upload"
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#204BFE] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-hover"
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#204BFE] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-hover"
           >
             <Upload className="size-4" />
             Upload video

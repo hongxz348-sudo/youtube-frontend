@@ -59,6 +59,7 @@ export default function Watch() {
       active = false;
     };
   }, [id]);
+ 
 
   if (loading) {
     return (
@@ -71,7 +72,7 @@ export default function Watch() {
       </div>
     );
   }
-
+  
   if (error || !video) {
     return (
       <div className="mx-auto max-w-[1100px] px-4 py-10">
@@ -89,7 +90,6 @@ export default function Watch() {
   return (
     <div className="mx-auto w-full max-w-[1180px] px-4 py-5 sm:px-6 sm:py-7">
 
-      {/* Video Player */}
       <div className="relative overflow-hidden rounded-2xl bg-black shadow-lg ring-1 ring-line/70">
         <video
           key={video.id}
@@ -111,7 +111,7 @@ export default function Watch() {
         </Link>
       </div>
 
-      {/* Video Information */}
+    
       <div className="px-1 pt-5 sm:px-0">
 
         <h1 className="text-xl font-semibold leading-snug text-ink sm:text-2xl">

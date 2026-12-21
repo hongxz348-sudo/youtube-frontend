@@ -1,5 +1,5 @@
 import { BrowserRouter } from "react-router-dom";
-import { Toaster } from "@/components/ui/sonner";
+import { Toaster } from "@/components/ui/toast";
 import AppRoutes from "./routes/AppRoutes";
 
 
@@ -10,7 +10,7 @@ export default function App() {
         <AppRoutes />
       </BrowserRouter>
 
-       <Toaster position="top-right" richColors />
+      <Toaster />
     </>
   );
 }

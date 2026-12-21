@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import useAuth from "@/hooks/useAuth";
 import validateLogin from "@/lib/validations/authValidation";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 import { useAuthContext } from "@/contexts/AuthContext";
 
 export default function Login() {
@@ -36,7 +36,7 @@ export default function Login() {
 
     if (Object.keys(validationErrors).length > 0) return;
     
-    const toastId = toast.loading("Loging your account...");
+    const toastId = toast.loading("Signing in...");
     try {
       const response = await signIn({
         email: email.trim(),
@@ -46,14 +46,14 @@ export default function Login() {
         localStorage.setItem("token", response?.token);
       }
       setIsLogged(true);
-      toast.success("Account created successfully!", {
+      toast.success("Signed in successfully!", {
         id: toastId,
       });
 
       navigate("/");
     } catch (err) {
       console.log(err);
-      toast.error("Registration failed.", {
+      toast.error("Sign in failed.", {
         id: toastId,
       });
     }

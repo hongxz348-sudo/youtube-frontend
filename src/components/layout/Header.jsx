@@ -23,18 +23,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { useAuthContext } from "@/contexts/AuthContext";
-
-function initialsOf(name = "") {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (!parts.length) return "SH";
-
-  return parts
-    .slice(0, 2)
-    .map((p) => p[0])
-    .join("")
-    .toUpperCase();
-}
-
+import splitUsername from "@/utils/splitUsername";
 
 export default function Header({ query, onQueryChange, dark, onToggleTheme }) {
   const navigate = useNavigate();
@@ -156,7 +145,7 @@ export default function Header({ query, onQueryChange, dark, onToggleTheme }) {
                         alt={user?.username || "User"}
                       />
                       <AvatarFallback>
-                        {initialsOf(user?.username)}
+                        {splitUsername(user?.username)}
                       </AvatarFallback>
                     </Avatar>
                   </button>

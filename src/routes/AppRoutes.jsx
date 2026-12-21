@@ -10,6 +10,8 @@ import UploadVideo from "@/pages/UploadVideo";
 import DashboardLayout from "./DashboardLayout";
 import Overview from "@/pages/dashboard/Overview";
 import VideosManagement from "@/pages/dashboard/VideosManagement";
+import Unauthorized from "@/pages/errors/Unauthorized";
+import ProtectedDashboardRoute from "./ProtectedDashboardRoute";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -27,17 +29,23 @@ export default function AppRoutes() {
         <Route element={<Layout />}>
           <Route index element={<Home />} />
           <Route path="watch/:id" element={<Watch />} />
-          <Route path="/edit-profile" element={<EditProfile />} />
-          <Route path="/upload" element={<UploadVideo />} />
+          
+          <Route element={<ProtectedDashboardRoute/>} >
+            <Route path="/edit-profile" element={<EditProfile />} />
+            <Route path="/upload" element={<UploadVideo />} />
+          </Route>
         </Route>
-
-        <Route path="/dashboard" element={<DashboardLayout />}>
-          <Route index element={<Overview />} />
-          <Route path="videos" element={<VideosManagement />} />
+        
+        <Route element={<ProtectedDashboardRoute/>}  >
+          <Route path="/dashboard" element={<DashboardLayout />}>
+            <Route index element={<Overview />} />
+            <Route path="videos" element={<VideosManagement />} />
+          </Route>
         </Route>
 
         <Route path="login" element={<Login />} />
         <Route path="register" element={<Register />} />
+        <Route path="Unauthorized" element={<Unauthorized />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>

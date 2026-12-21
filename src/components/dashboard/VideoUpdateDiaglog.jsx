@@ -1,7 +1,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Image, Loader2, Save, Upload, Video, X } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

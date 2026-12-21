@@ -9,9 +9,10 @@ import {
   Upload,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 
 import { Button } from "@/components/ui/button";
+import DeleteVideoDialog from "@/components/dashboard/DeleteVideoDialog";
 import VideoUpdateDiaglog from "@/components/dashboard/VideoUpdateDiaglog";
 import VisibleBadge from "@/components/dashboard/VisibleBadge";
 import ScrollReveal from "@/components/shared/ScrollReveal";
@@ -25,12 +26,12 @@ const resolveAssetUrl = (path) => {
 };
 
 const VideosManagement = () => {
-  const { videos, isLoading, error, refetch, deleteVideo } =
-    useDashboardVideos();
+  const { videos, isLoading, error, refetch, deleteVideo } = useDashboardVideos();
 
   const [query, setQuery] = useState("");
   const [deletingId, setDeletingId] = useState(null);
   const [selectedVideo, setSelectedVideo] = useState(null);
+  const [videoToDelete, setVideoToDelete] = useState(null);
 
   const filteredVideos = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -43,12 +44,6 @@ const VideosManagement = () => {
   }, [query, videos]);
 
   const handleDelete = async (video) => {
-    const confirmed = window.confirm(
-      `Delete "${video.title}"? This action cannot be undone.`,
-    );
-
-    if (!confirmed) return;
-
     try {
       setDeletingId(video.id);
 
@@ -167,7 +162,7 @@ const VideosManagement = () => {
                       type="button"
                       variant="outline"
                       size="sm"
-                      onClick={() => handleDelete(video)}
+                      onClick={() => setVideoToDelete(video)}
                       disabled={deletingId === video.id}
                       className="text-red-500 hover:bg-red-500/10 hover:text-red-500"
                     >
@@ -205,6 +200,16 @@ const VideosManagement = () => {
         open={Boolean(selectedVideo)}
         onClose={() => setSelectedVideo(null)}
         onUpdated={refetch}
+      />
+
+      <DeleteVideoDialog
+        video={videoToDelete}
+        open={Boolean(videoToDelete)}
+        isDeleting={Boolean(videoToDelete && deletingId === videoToDelete.id)}
+        onClose={() => setVideoToDelete(null)}
+        onConfirm={() => {
+          if (videoToDelete) handleDelete(videoToDelete);
+        }}
       />
     </div>
   );

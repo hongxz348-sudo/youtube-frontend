@@ -56,7 +56,7 @@ const Overview = () => {
 
         <Link
           to="/upload"
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#204BFE] px-4 text-sm font-semibold text-white transition-colors hover:bg-primary-hover"
+          className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-[#204BFE] px-4 text-sm font-semibold text-white transition-colors hover:bg-primary-hover"
         >
           <Upload className="size-4" />
           Upload video
@@ -72,7 +72,7 @@ const Overview = () => {
       <div className="mt-8 grid gap-4 sm:grid-cols-3">
         {stats.map(({ label, value, icon: Icon, color }, index) => (
           <ScrollReveal key={label} delay={index * 80}>
-            <div className="rounded-2xl border border-line bg-surface p-5 shadow-sm">
+            <div className="rounded-xl border border-line bg-surface p-5 shadow-sm">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-ink-soft">{label}</p>

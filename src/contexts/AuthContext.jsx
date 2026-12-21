@@ -1,7 +1,7 @@
 import authService from "@/services/authService";
 
 import { createContext, useContext, useEffect, useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/toast";
 
 const AuthContext = createContext(null);
 
@@ -40,7 +40,7 @@ export const AuthProvider = ({ children }) => {
   const logout = () => {
     localStorage.removeItem("token");
     setUser(null);
-    toast.success("Account logout successfully!");
+    toast.success("Signed out successfully!");
   };
 
   const value = {

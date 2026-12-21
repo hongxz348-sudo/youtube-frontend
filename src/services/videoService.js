@@ -1,10 +1,16 @@
-
 import api from "@/lib/api";
 
 const videoService = {
- 
-  getAllVideos: async () => {
-    const response = await api.get("/videos");
+  // Get videos with backend search and pagination
+  getAllVideos: async (keyword = "", page = 0, size = 10) => {
+    const response = await api.get("/videos", {
+      params: {
+        keyword: keyword.trim() || undefined,
+        page,
+        size,
+      },
+    });
+
     return response.data;
   },
 
@@ -13,9 +19,7 @@ const videoService = {
     const response = await api.post("/videos", formData, {
       onUploadProgress: (event) => {
         if (event.total) {
-          const progress = Math.round(
-            (event.loaded * 100) / event.total
-          );
+          const progress = Math.round((event.loaded * 100) / event.total);
           onProgress?.(progress);
         }
       },
@@ -23,10 +27,11 @@ const videoService = {
     return response.data;
   },
 
-  getVideoById: async (videoId) =>{
+  // Get video by ID
+  getVideoById: async (videoId) => {
     const response = await api.get(`/videos/${videoId}`);
     return response.data;
-  }
+  },
 };
 
 export default videoService;

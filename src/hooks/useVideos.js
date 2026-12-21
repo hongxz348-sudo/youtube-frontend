@@ -1,36 +1,141 @@
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import videoService from "@/services/videoService";
 
-const useVideos = () => {
-  const [videos, setVideos] = useState([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState(null);
+const PAGE_SIZE = 10;
+const DEBOUNCE_DELAY = 500;
 
-  const fetchVideos = async () => {
-    try {
-      setIsLoading(true);
-      setError(null);
-      const data = await videoService.getAllVideos();
-      setVideos(data);
-
-    } catch (err) {
-      setError(err.response?.data?.message || "Failed to fetch videos");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  useEffect(()=>{
-    fetchVideos();
-  },[]);
-
+const useVideos = (keyword = "") => {
   
+  const [videos, setVideos] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [error, setError] = useState(null);
+  const [hasMore, setHasMore] = useState(true);
+  const [page, setPage] = useState(0);
+
+  const [debouncedKeyword, setDebouncedKeyword] = useState(keyword.trim());
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  const requestIdRef = useRef(0);
+  const loadingRef = useRef(false);
+
+  // 1. Debounce search keyword
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedKeyword(keyword.trim());
+  }, DEBOUNCE_DELAY);
+
+    return () => clearTimeout(timer);
+  }, [keyword]);
+
+  // 2. Fetch first page when keyword changes
+  useEffect(() => {
+    const requestId = ++requestIdRef.current;
+
+    loadingRef.current = true;
+
+    setVideos([]);
+    setPage(0);
+    setHasMore(true);
+    setError(null);
+    setIsLoading(true);
+    setIsLoadingMore(false);
+
+    const fetchFirstPage = async () => {
+      try {
+        const data = await videoService.getAllVideos(
+          debouncedKeyword,
+          0,
+          PAGE_SIZE
+        );
+
+        if (requestId !== requestIdRef.current) return;
+
+        setVideos(data.content);
+        setPage(data.number);
+        setHasMore(!data.last);
+      } catch (err) {
+        if (requestId === requestIdRef.current) {
+          setError(
+            err.response?.data?.message || "Failed to fetch videos"
+          );
+        }
+      } finally {
+        if (requestId === requestIdRef.current) {
+          loadingRef.current = false;
+          setIsLoading(false);
+        }
+      }
+    };
+
+    fetchFirstPage();
+
+    return () => {
+      requestIdRef.current++;
+      loadingRef.current = false;
+    };
+  }, [debouncedKeyword, refreshKey]);
+
+  // 3. Load next page
+  const loadMore = useCallback(async () => {
+    if (loadingRef.current || !hasMore || isLoading) return;
+
+    const requestId = requestIdRef.current;
+    const nextPage = page + 1;
+
+    loadingRef.current = true;
+    setIsLoadingMore(true);
+    setError(null);
+
+    try {
+      const data = await videoService.getAllVideos(
+        debouncedKeyword,
+        nextPage,
+        PAGE_SIZE
+      );
+
+      if (requestId !== requestIdRef.current) return;
+
+      setVideos((prev) => {
+        // Prevent duplicate videos
+        const existingIds = new Set(prev.map((video) => video.id));
+        const newVideos = data.content.filter(
+          (video) => !existingIds.has(video.id)
+        );
+
+        return [...prev, ...newVideos];
+      });
+
+      setPage(data.number);
+      setHasMore(!data.last);
+    } catch (err) {
+      if (requestId === requestIdRef.current) {
+        setError(
+          err.response?.data?.message || "Failed to load more videos"
+        );
+      }
+    } finally {
+      if (requestId === requestIdRef.current) {
+        loadingRef.current = false;
+        setIsLoadingMore(false);
+      }
+    }
+  }, [page, hasMore, isLoading, debouncedKeyword]);
+
+  // 4. Refresh videos
+  const refetch = useCallback(() => {
+    setRefreshKey((prev) => prev + 1);
+  }, []);
+
   return {
     videos,
     isLoading,
+    isLoadingMore,
     error,
-    refetch: fetchVideos,
+    hasMore,
+    loadMore,
+    refetch,
   };
 };
 
