@@ -1,8 +1,16 @@
-import { Eye, FileVideo, LockKeyhole, Upload, Users } from "lucide-react";
+import {
+  Eye,
+  EyeOff,
+  FileVideo,
+  LockKeyhole,
+  Upload,
+  Users,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 
 import ScrollReveal from "@/components/shared/ScrollReveal";
-import useVideos from "@/hooks/useVideos";
+import useDashboardStatistics from "@/hooks/useDashboardStatistics";
+import useRecentVideos from "@/hooks/useRecentVideos";
 
 const resolveAssetUrl = (path) => {
   if (!path) return "";
@@ -11,31 +19,39 @@ const resolveAssetUrl = (path) => {
 };
 
 const Overview = () => {
-  const { videos, isLoading, error } = useVideos();
-
-  const publicVideos = videos.filter(
-    (video) => video.visibility === "PUBLIC",
-  ).length;
-  const privateVideos = videos.filter(
-    (video) => video.visibility === "PRIVATE",
-  ).length;
+  const {
+    statistics,
+    isLoading: isStatisticsLoading,
+    error: statisticsError,
+  } = useDashboardStatistics();
+  const {
+    recentVideos,
+    isLoading: isRecentVideosLoading,
+    error: recentVideosError,
+  } = useRecentVideos();
 
   const stats = [
     {
       label: "Total videos",
-      value: videos.length,
+      value: statistics.totalVideos,
       icon: FileVideo,
       color: "bg-blue-500/10 text-blue-600",
     },
     {
       label: "Public videos",
-      value: publicVideos,
+      value: statistics.publicVideos,
       icon: Eye,
       color: "bg-emerald-500/10 text-emerald-600",
     },
     {
+      label: "Unlisted videos",
+      value: statistics.unlistedVideos,
+      icon: EyeOff,
+      color: "bg-amber-500/10 text-amber-600",
+    },
+    {
       label: "Private videos",
-      value: privateVideos,
+      value: statistics.privateVideos,
       icon: LockKeyhole,
       color: "bg-violet-500/10 text-violet-600",
     },
@@ -63,13 +79,13 @@ const Overview = () => {
         </Link>
       </div>
 
-      {error && (
+      {(statisticsError || recentVideosError) && (
         <div className="mt-6 rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-sm text-red-500">
-          {error}
+          {statisticsError || recentVideosError}
         </div>
       )}
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-3">
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map(({ label, value, icon: Icon, color }, index) => (
           <ScrollReveal key={label} delay={index * 80}>
             <div className="rounded-xl border border-line bg-surface p-5 shadow-sm">
@@ -77,7 +93,7 @@ const Overview = () => {
                 <div>
                   <p className="text-sm text-ink-soft">{label}</p>
                   <p className="mt-2 text-3xl font-semibold tracking-tight text-ink">
-                    {isLoading ? "—" : value}
+                    {isStatisticsLoading ? "—" : value}
                   </p>
                 </div>
                 <div
@@ -108,7 +124,7 @@ const Overview = () => {
           </Link>
         </div>
 
-        {isLoading ? (
+        {isRecentVideosLoading ? (
           <div className="grid gap-4 p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-3">
             {[1, 2, 3].map((item) => (
               <div
@@ -117,9 +133,9 @@ const Overview = () => {
               />
             ))}
           </div>
-        ) : videos.length ? (
+        ) : recentVideos.length ? (
           <div className="grid gap-4 p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-3">
-            {videos.slice(0, 6).map((video) => (
+            {recentVideos.map((video) => (
               <Link
                 key={video.id}
                 to={`/watch/${video.id}`}

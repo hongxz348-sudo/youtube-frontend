@@ -13,6 +13,13 @@ import { Link } from "react-router-dom";
 import { toast } from "@/components/ui/toast";
 
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import DeleteVideoDialog from "@/components/dashboard/DeleteVideoDialog";
 import VideoUpdateDiaglog from "@/components/dashboard/VideoUpdateDiaglog";
 import VisibleBadge from "@/components/dashboard/VisibleBadge";
@@ -29,6 +36,7 @@ const resolveAssetUrl = (path) => {
 
 const VideosManagement = () => {
   const [query, setQuery] = useState("");
+  const [visibility, setVisibility] = useState("ALL");
   const [deletingId, setDeletingId] = useState(null);
   const [selectedVideo, setSelectedVideo] = useState(null);
   const [videoToDelete, setVideoToDelete] = useState(null);
@@ -45,13 +53,14 @@ const VideosManagement = () => {
     deleteVideo,
   } = useDashboardVideos({
     keyword: query,
+    visibility: visibility === "ALL" ? undefined : visibility,
     currentPage,
   });
 
-  // Reset pagination when search keyword changes
+  // Reset pagination when filters change
   useEffect(() => {
     setCurrentPage(1);
-  }, [query]);
+  }, [query, status, visibility]);
 
   const handleDelete = async (video) => {
     try {
@@ -105,15 +114,30 @@ const VideosManagement = () => {
             </p>
           </div>
 
-          <div className="relative w-full sm:w-72">
-            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-soft" />
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+            <div className="relative w-full sm:w-56">
+              <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-soft" />
 
-            <input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search videos..."
-              className="h-10 w-full rounded-lg border border-line bg-base pl-9 pr-3 text-sm text-ink outline-none transition-colors placeholder:text-ink-soft focus:border-primary"
-            />
+              <input
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search videos..."
+                className="h-10 w-full rounded-lg border border-line bg-base pl-9 pr-3 text-sm text-ink outline-none transition-colors placeholder:text-ink-soft focus:border-primary"
+              />
+            </div>
+
+
+            <Select value={visibility} onValueChange={setVisibility}>
+              <SelectTrigger className="h-10 w-full rounded-lg sm:w-40">
+                <SelectValue placeholder="Visibility" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ALL">All visibility</SelectItem>
+                <SelectItem value="PUBLIC">Public</SelectItem>
+                <SelectItem value="UNLISTED">Unlisted</SelectItem>
+                <SelectItem value="PRIVATE">Private</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
         </div>
 

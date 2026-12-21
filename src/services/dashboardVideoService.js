@@ -1,6 +1,7 @@
 import api from "@/lib/api";
 
 const BASE_URL = "/dashboard/videos";
+const BASE_URL_STATISTIC = "/dashboard/statistics";
 
 const dashboardVideoService = {
 
@@ -59,6 +60,10 @@ const dashboardVideoService = {
     const response = await api.delete(`${BASE_URL}/${id}`);
     return response.status;
   },
+  getStatistics: async () => {
+    const response = await api.get(`${BASE_URL_STATISTIC}`);
+    return response.data;
+  }
 };
 
 export default dashboardVideoService;
