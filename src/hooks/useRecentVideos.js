@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import videoService from "@/services/videoService";
+import dashboardVideoService from "@/services/dashboardVideoService";
 
-const RECENT_VIDEO_LIMIT = 6;
+const RECENT_VIDEO_LIMIT = 5;
 
 export default function useRecentVideos() {
   const [recentVideos, setRecentVideos] = useState([]);
@@ -13,13 +13,11 @@ export default function useRecentVideos() {
     setError(null);
 
     try {
-      const data = await videoService.getAllVideos(
-        "",
-        0,
+      const data = await dashboardVideoService.getRecentVideos(
         RECENT_VIDEO_LIMIT
       );
 
-      setRecentVideos(data.content);
+      setRecentVideos(Array.isArray(data) ? data : []);
       return data;
     } catch (err) {
       setError(err.response?.data?.message || "Failed to load recent videos");

@@ -23,14 +23,26 @@ const buttonVariants = cva(
         iconSm: "h-8 w-8 p-0",
       },
     },
-    defaultVariants: { variant: "default", size: "default" },
+    defaultVariants: {
+      variant: "default",
+      size: "default",
+    },
   }
 )
 
-const Button = React.forwardRef(({ className, variant, size, asChild = false, ...props }, ref) => {
-  const Comp = asChild ? Slot : "button"
-  return <Comp ref={ref} className={cn(buttonVariants({ variant, size, className }))} {...props} />
-})
+const Button = React.forwardRef(
+  ({ className, variant, size, asChild = false, ...props }, ref) => {
+    const Comp = asChild ? Slot : "button"
+    return (
+      <Comp
+        ref={ref}
+        className={cn(buttonVariants({ variant, size, className }))}
+        {...props}
+      />
+    )
+  }
+)
 Button.displayName = "Button"
 
-export { Button }
+// eslint-disable-next-line react-refresh/only-export-components
+export { Button, buttonVariants }

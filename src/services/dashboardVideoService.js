@@ -26,6 +26,13 @@ const dashboardVideoService = {
       return response.data;
   },
 
+  getRecentVideos: async (limit = 5) => {
+    const response = await api.get(`${BASE_URL}/recent`, {
+      params: { limit },
+    });
+    return response.data;
+  },
+
   // PUT: Update an existing video
   updateVideo: async (
     id,

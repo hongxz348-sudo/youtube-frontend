@@ -1,0 +1,106 @@
+import { format } from "date-fns";
+import { CalendarDays } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import { Input } from "@/components/ui/input";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+
+function parseDateTime(value) {
+  if (!value) return undefined;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? undefined : date;
+}
+
+function toDateTimeLocal(date) {
+  const pad = (number) => String(number).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(
+    date.getDate()
+  )}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+export default function DateTimePicker({
+  value,
+  onChange,
+  label,
+  placeholder,
+}) {
+  const selectedDate = parseDateTime(value);
+  const timeValue = selectedDate
+    ? `${String(selectedDate.getHours()).padStart(2, "0")}:${String(
+        selectedDate.getMinutes()
+      ).padStart(2, "0")}`
+    : "";
+
+  const handleDateSelect = (date) => {
+    if (!date) return;
+
+    const nextDate = new Date(date);
+    if (selectedDate) {
+      nextDate.setHours(
+        selectedDate.getHours(),
+        selectedDate.getMinutes(),
+        0,
+        0
+      );
+    } else {
+      nextDate.setHours(0, 0, 0, 0);
+    }
+
+    onChange(toDateTimeLocal(nextDate));
+  };
+
+  const handleTimeChange = (event) => {
+    const [hours, minutes] = event.target.value.split(":").map(Number);
+    if (!Number.isFinite(hours) || !Number.isFinite(minutes)) return;
+
+    const nextDate = selectedDate ? new Date(selectedDate) : new Date();
+    nextDate.setHours(hours, minutes, 0, 0);
+    onChange(toDateTimeLocal(nextDate));
+  };
+
+  return (
+    <Popover>
+      <PopoverTrigger
+        render={
+          <Button
+            type="button"
+            variant="outline"
+            data-empty={!selectedDate}
+            className="h-10 w-full justify-start rounded-lg px-3 text-left font-normal data-[empty=true]:text-ink-soft"
+          />
+        }
+      >
+        <CalendarDays />
+        {selectedDate ? format(selectedDate, "PPP p") : placeholder}
+      </PopoverTrigger>
+
+      <PopoverContent className="w-auto p-0">
+        <Calendar
+          mode="single"
+          selected={selectedDate}
+          onSelect={handleDateSelect}
+          captionLayout="dropdown"
+        />
+        <div className="border-t border-line p-3">
+          <label
+            htmlFor={`${label}-time`}
+            className="mb-2 block text-xs font-medium text-ink-soft"
+          >
+            {label}
+          </label>
+          <Input
+            id={`${label}-time`}
+            type="time"
+            value={timeValue}
+            onChange={handleTimeChange}
+          />
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+}
