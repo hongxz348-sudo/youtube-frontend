@@ -36,6 +36,12 @@ const Overview = () => {
     isLoading: isRecentVideosLoading,
     error: recentVideosError,
   } = useRecentVideos();
+  const topVideos = [...recentVideos]
+    .sort(
+      (left, right) =>
+        Number(right.viewCount ?? 0) - Number(left.viewCount ?? 0)
+    )
+    .slice(0, 3);
   const stats = [
     {
       label: "Total videos",
@@ -265,7 +271,8 @@ const Overview = () => {
                     <VisibleBadge visibility={video.visibility} />
                     <span className="flex shrink-0 items-center gap-1 text-xs text-ink-soft">
                       <Eye className="size-3.5" />
-                      {Number(video.viewCount ?? 0).toLocaleString()}
+                      {Number(video.viewCount ?? 0).toLocaleString()}{" "}
+                      {Number(video.viewCount ?? 0) === 1 ? "view" : "views"}
                     </span>
                   </div>
                   <div className="mt-2 text-xs text-ink-soft">
@@ -288,6 +295,67 @@ const Overview = () => {
         )}
         </section>
       </ScrollReveal>
+
+      {!isRecentVideosLoading && topVideos.length > 0 && (
+        <ScrollReveal className="mt-8">
+          <section className="rounded-2xl border border-line bg-surface shadow-sm">
+            <div className="border-b border-line px-5 py-4 sm:px-6">
+              <h2 className="font-semibold text-ink">Top video</h2>
+              <p className="mt-1 text-xs text-ink-soft">
+                Your three most viewed recent videos
+              </p>
+            </div>
+
+            <div className="grid gap-4 p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-3">
+              {topVideos.map((video, index) => (
+                <Link
+                  key={video.id}
+                  to={`/watch/${video.id}`}
+                  className="group overflow-hidden rounded-xl border border-line bg-base transition-all hover:-translate-y-0.5 hover:shadow-md"
+                >
+                  <div className="aspect-video overflow-hidden bg-surface-strong">
+                    {video.thumbnailUrl ? (
+                      <img
+                        src={resolveAssetUrl(video.thumbnailUrl)}
+                        alt=""
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center">
+                        <FileVideo className="size-8 text-ink-soft" />
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="p-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="truncate text-sm font-medium text-ink">
+                        {video.title}
+                      </p>
+                      <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
+                        {index + 1}
+                      </span>
+                    </div>
+                    <div className="mt-2 flex items-center justify-between gap-2">
+                      <VisibleBadge visibility={video.visibility} />
+                      <span className="flex shrink-0 items-center gap-1 text-xs text-ink-soft">
+                        <Eye className="size-3.5" />
+                        {Number(video.viewCount ?? 0).toLocaleString()}{" "}
+                        {Number(video.viewCount ?? 0) === 1
+                          ? "view"
+                          : "views"}
+                      </span>
+                    </div>
+                    <p className="mt-2 text-xs text-ink-soft">
+                      Created {formatDate(video.createdAt)}
+                    </p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        </ScrollReveal>
+      )}
     </div>
   );
 };

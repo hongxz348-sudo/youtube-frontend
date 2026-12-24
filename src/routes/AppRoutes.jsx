@@ -15,6 +15,7 @@ import VideosManagement from "@/pages/dashboard/VideosManagement";
 import CommentsManagement from "@/pages/dashboard/CommentsManagement";
 import SubscriptionsManagement from "@/pages/dashboard/SubscriptionsManagement";
 import VideoLikesManagement from "@/pages/dashboard/VideoLikesManagement";
+import ReportsPage from "@/pages/dashboard/ReportsPage";
 import Unauthorized from "@/pages/errors/Unauthorized";
 import ProtectedDashboardRoute from "./ProtectedDashboardRoute";
 
@@ -54,6 +55,7 @@ export default function AppRoutes() {
               element={<SubscriptionsManagement />}
             />
             <Route path="video-likes" element={<VideoLikesManagement />} />
+            <Route path="reports" element={<ReportsPage />} />
           </Route>
         </Route>
 

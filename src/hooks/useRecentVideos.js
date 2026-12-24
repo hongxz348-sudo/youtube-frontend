@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import dashboardVideoService from "@/services/dashboardVideoService";
 
-const RECENT_VIDEO_LIMIT = 5;
+const RECENT_VIDEO_LIMIT = 6;
 
 export default function useRecentVideos() {
   const [recentVideos, setRecentVideos] = useState([]);

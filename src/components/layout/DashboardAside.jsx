@@ -1,5 +1,6 @@
 import {
   Heart,
+  FileSpreadsheet,
   LayoutDashboard,
   LogOut,
   MessageCircle,
@@ -8,6 +9,11 @@ import {
 } from "lucide-react";
 import { Link, NavLink } from "react-router-dom";
 
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@/components/ui/avatar";
 import { useAuthContext } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
 
@@ -37,6 +43,11 @@ const navigation = [
     label: "Video likes",
     to: "/dashboard/video-likes",
     icon: Heart,
+  },
+  {
+    label: "Reports",
+    to: "/dashboard/reports",
+    icon: FileSpreadsheet,
   },
 ];
 
@@ -80,9 +91,19 @@ const DashboardAside = () => {
          
           {user && (
             <div className="mt-4 flex items-center gap-3 border-t border-line px-2 pt-4">
-              <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-strong text-sm font-semibold text-ink">
-                {user.username?.charAt(0).toUpperCase() || "U"}
-              </div>
+              <Avatar className="size-9 ring-1 ring-line">
+                <AvatarImage
+                  src={
+                    user.profileUrl
+                      ? `${import.meta.env.VITE_API_URL}${user.profileUrl}?v=${user.profileVersion || 0}`
+                      : undefined
+                  }
+                  alt={user.username || "User"}
+                />
+                <AvatarFallback>
+                  {user.username?.charAt(0).toUpperCase() || "U"}
+                </AvatarFallback>
+              </Avatar>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-ink">
                   {user.username}

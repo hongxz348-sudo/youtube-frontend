@@ -12,6 +12,12 @@ import {
 
 function parseDateTime(value) {
   if (!value) return undefined;
+
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    const [year, month, day] = value.split("-").map(Number);
+    return new Date(year, month - 1, day);
+  }
+
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? undefined : date;
 }
@@ -28,6 +34,7 @@ export default function DateTimePicker({
   onChange,
   label,
   placeholder,
+  includeTime = true,
 }) {
   const selectedDate = parseDateTime(value);
   const timeValue = selectedDate
@@ -40,6 +47,11 @@ export default function DateTimePicker({
     if (!date) return;
 
     const nextDate = new Date(date);
+    if (!includeTime) {
+      onChange(toDateTimeLocal(nextDate).slice(0, 10));
+      return;
+    }
+
     if (selectedDate) {
       nextDate.setHours(
         selectedDate.getHours(),
@@ -76,7 +88,9 @@ export default function DateTimePicker({
         }
       >
         <CalendarDays />
-        {selectedDate ? format(selectedDate, "PPP p") : placeholder}
+        {selectedDate
+          ? format(selectedDate, includeTime ? "PPP p" : "PPP")
+          : placeholder}
       </PopoverTrigger>
 
       <PopoverContent className="w-auto p-0">
@@ -86,20 +100,22 @@ export default function DateTimePicker({
           onSelect={handleDateSelect}
           captionLayout="dropdown"
         />
-        <div className="border-t border-line p-3">
-          <label
-            htmlFor={`${label}-time`}
-            className="mb-2 block text-xs font-medium text-ink-soft"
-          >
-            {label}
-          </label>
-          <Input
-            id={`${label}-time`}
-            type="time"
-            value={timeValue}
-            onChange={handleTimeChange}
-          />
-        </div>
+        {includeTime && (
+          <div className="border-t border-line p-3">
+            <label
+              htmlFor={`${label}-time`}
+              className="mb-2 block text-xs font-medium text-ink-soft"
+            >
+              {label}
+            </label>
+            <Input
+              id={`${label}-time`}
+              type="time"
+              value={timeValue}
+              onChange={handleTimeChange}
+            />
+          </div>
+        )}
       </PopoverContent>
     </Popover>
   );
