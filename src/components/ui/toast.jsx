@@ -13,7 +13,7 @@ const publish = (type, title, options = {}) => {
   const toastOptions = {
     title,
     type,
-    timeout: type === "loading" ? 0 : 5000,
+    timeout: type === "loading" ? 0 : 1000,
   };
 
   if (options.id) {

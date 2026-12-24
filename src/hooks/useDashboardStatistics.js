@@ -7,6 +7,11 @@ export default function useDashboardStatistics() {
     publicVideos: 0,
     privateVideos: 0,
     unlistedVideos: 0,
+    totalViews: 0,
+    totalLikes: 0,
+    totalComments: 0,
+    subscriberCount: 0,
+    videoPerformance: [],
   });
 
   const [isLoading, setIsLoading] = useState(true);

@@ -27,7 +27,13 @@ const dashboardVideoService = {
   },
 
   // PUT: Update an existing video
-  updateVideo: async (id, request, videoFile, thumbnailFile) => {
+  updateVideo: async (
+    id,
+    request,
+    videoFile,
+    thumbnailFile,
+    onProgress
+  ) => {
     const formData = new FormData();
 
     // JSON part: must match @RequestPart("request")
@@ -48,9 +54,14 @@ const dashboardVideoService = {
       formData.append("thumbnailFile", thumbnailFile);
     }
 
-    const response = await api.put(`${BASE_URL}/${id}`,
-      formData
-    );
+    const response = await api.put(`${BASE_URL}/${id}`, formData, {
+      onUploadProgress: (event) => {
+        if (event.total) {
+          const progress = Math.round((event.loaded * 100) / event.total);
+          onProgress?.(progress);
+        }
+      },
+    });
 
     return response.data;
   },
@@ -62,6 +73,14 @@ const dashboardVideoService = {
   },
   getStatistics: async () => {
     const response = await api.get(`${BASE_URL_STATISTIC}`);
+    return response.data;
+  },
+  getInteractions: async () => {
+    const response = await api.get(`${BASE_URL_STATISTIC}/interactions`);
+    return response.data;
+  },
+  getActivity: async () => {
+    const response = await api.get(`${BASE_URL}/activity`);
     return response.data;
   }
 };

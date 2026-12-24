@@ -2,13 +2,14 @@ import authService from "@/services/authService";
 
 import { createContext, useContext, useEffect, useState } from "react";
 import { toast } from "@/components/ui/toast";
-
+import { useNavigate } from "react-router-dom";
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
   const [isLoading, setIsLoading] = useState(true);
   const [isLogged, setIsLogged] = useState(false);
   const [user, setUser] = useState(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const restoreUser = async () => {
@@ -23,6 +24,7 @@ export const AuthProvider = ({ children }) => {
       try {
         const currentUser = await authService.getMe();
         setUser(currentUser);
+        setIsLogged(true);
       } catch (err) {
         if (err.response?.status === 401) {
           localStorage.removeItem("token");
@@ -37,10 +39,21 @@ export const AuthProvider = ({ children }) => {
   }, [isLogged]);
 
   // Logout
-  const logout = () => {
+  const logout = async () => {
+    try {
+      await authService.signOut();
+    } catch (error) {
+      console.error("Logout API failed:", error);
+    }
+
     localStorage.removeItem("token");
     setUser(null);
+    setIsLogged(false);
+    setIsLoading(false);
+
     toast.success("Signed out successfully!");
+
+    navigate("/");
   };
 
   const value = {

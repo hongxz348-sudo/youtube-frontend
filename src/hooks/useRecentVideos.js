@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import dashboardVideoService from "@/services/dashboardVideoService";
+import videoService from "@/services/videoService";
 
 const RECENT_VIDEO_LIMIT = 6;
 
@@ -13,10 +13,11 @@ export default function useRecentVideos() {
     setError(null);
 
     try {
-      const data = await dashboardVideoService.getMyVideos({
-        page: 0,
-        size: RECENT_VIDEO_LIMIT,
-      });
+      const data = await videoService.getAllVideos(
+        "",
+        0,
+        RECENT_VIDEO_LIMIT
+      );
 
       setRecentVideos(data.content);
       return data;
@@ -29,6 +30,7 @@ export default function useRecentVideos() {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchRecentVideos();
   }, [fetchRecentVideos]);
 

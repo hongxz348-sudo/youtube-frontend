@@ -6,6 +6,7 @@
   const api = axios.create({
     baseURL: baseURL || "/api",
     timeout: 10000,
+    withCredentials: true
   });
 
   api.interceptors.request.use((config) => {

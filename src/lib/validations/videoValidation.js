@@ -10,8 +10,8 @@ const validateVideo = ({ videoFile, thumbnail, title, description, visibility })
   }
 
   if (thumbnail) {
-    if (!["image/jpeg", "image/png"].includes(thumbnail.type)) {
-      errors.thumbnail = "Thumbnail must be JPG or PNG."
+    if (!thumbnail.type.startsWith("image/")) {
+      errors.thumbnail = "Thumbnail must be an image file."
     } else if (thumbnail.size > 5 * 1024 * 1024) {
       errors.thumbnail = "Thumbnail must be smaller than 5 MB."
     }

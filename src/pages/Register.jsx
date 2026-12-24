@@ -191,12 +191,7 @@ export default function Register() {
           </Link>
         </div>
 
-        <p className="mt-4 text-center text-xs text-ink-soft">
-          Developed by{" "}
-          <span className="font-semibold uppercase tracking-wide text-ink">
-            Kheng Menghong
-          </span>
-        </p>
+
       </div>
     </main>
   );

@@ -192,6 +192,7 @@ export default function UploadVideo() {
         className="rounded-2xl border border-line/70 bg-surface p-5 shadow-sm sm:p-7"
       >
         <div className="space-y-7">
+          
           {/* Video Upload */}
           <div className="space-y-3">
             <Label htmlFor="video-file" className="text-sm text-ink">
@@ -307,7 +308,7 @@ export default function UploadVideo() {
                 </span>
 
                 <span className="text-xs text-ink-soft">
-                  JPG or PNG · Max 5 MB
+                  Choose an image · Max 5 MB
                 </span>
               </label>
             )}
@@ -315,7 +316,7 @@ export default function UploadVideo() {
             <input
               id="thumbnail"
               type="file"
-              accept="image/jpeg,image/png"
+              accept="image/*"
               className="hidden"
               onChange={selectThumbnail}
               disabled={uploadStatus === "uploading"}

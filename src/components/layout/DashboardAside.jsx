@@ -1,4 +1,11 @@
-import { LayoutDashboard, LogOut, Upload, Video } from "lucide-react";
+import {
+  Heart,
+  LayoutDashboard,
+  LogOut,
+  MessageCircle,
+  Users,
+  Video,
+} from "lucide-react";
 import { Link, NavLink } from "react-router-dom";
 
 import { useAuthContext } from "@/contexts/AuthContext";
@@ -15,6 +22,21 @@ const navigation = [
     label: "Videos",
     to: "/dashboard/videos",
     icon: Video,
+  },
+  {
+    label: "Comments",
+    to: "/dashboard/comments",
+    icon: MessageCircle,
+  },
+  {
+    label: "Subscriptions",
+    to: "/dashboard/subscriptions",
+    icon: Users,
+  },
+  {
+    label: "Video likes",
+    to: "/dashboard/video-likes",
+    icon: Heart,
   },
 ];
 
@@ -55,14 +77,7 @@ const DashboardAside = () => {
         </nav>
 
         <div className="hidden md:mt-auto md:block">
-          <Link
-            to="/upload"
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#204BFE] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-hover"
-          >
-            <Upload className="size-4" />
-            Upload video
-          </Link>
-
+         
           {user && (
             <div className="mt-4 flex items-center gap-3 border-t border-line px-2 pt-4">
               <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-strong text-sm font-semibold text-ink">
@@ -78,7 +93,7 @@ const DashboardAside = () => {
                 type="button"
                 onClick={logout}
                 className="rounded-lg p-2 text-ink-soft transition-colors hover:bg-surface-strong hover:text-ink"
-                aria-label="Sign out"
+              aria-label="Sign out"
               >
                 <LogOut className="size-4" />
               </button>

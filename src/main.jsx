@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
 import { AuthProvider } from './contexts/AuthContext'
+import { BrowserRouter } from 'react-router-dom'
+import { PersistentPlayerProvider } from './contexts/PersistentPlayerContext'
 
 const savedTheme = localStorage.getItem("streamHub_theme")
 if (savedTheme === "dark") {
@@ -10,9 +12,13 @@ if (savedTheme === "dark") {
 }
 
 createRoot(document.getElementById('root')).render(
- <AuthProvider>
-    <StrictMode>
-      <App />
-    </StrictMode>
- </AuthProvider>
+  <BrowserRouter>
+    <PersistentPlayerProvider>
+      <AuthProvider>
+        <StrictMode>
+          <App />
+        </StrictMode>
+      </AuthProvider>
+    </PersistentPlayerProvider>
+  </BrowserRouter>
 )

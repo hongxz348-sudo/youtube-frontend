@@ -1,9 +1,16 @@
 import { Link } from "react-router-dom";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { AvatarImage } from "@radix-ui/react-avatar";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { formatDuration } from "@/utils/formatDuration";
+import formatDate from "@/utils/formatDate";
 
 export default function VideoCard({ video }) {
-  const uploadedDate = new Date(video.createdAt).toLocaleDateString();
+  const uploadedDate = formatDate(video.createdAt);
+  const viewCount = Number(video.viewCount ?? video.views ?? 0);
 
   return (
     <Link
@@ -17,6 +24,11 @@ export default function VideoCard({ video }) {
           loading="lazy"
           className="aspect-video w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
         />
+        {video.durationSeconds != null && (
+          <Badge className="absolute bottom-2 right-2 text-[11px]">
+            {formatDuration(video.durationSeconds)}
+          </Badge>
+        )}
       </div>
 
       <div className="flex gap-3 px-1 pt-3">
@@ -45,7 +57,7 @@ export default function VideoCard({ video }) {
           </p>
 
           <p className="mt-0.5 text-xs leading-4 text-ink-soft">
-            {uploadedDate}
+            {viewCount.toLocaleString()} views · {uploadedDate}
           </p>
         </div>
       </div>

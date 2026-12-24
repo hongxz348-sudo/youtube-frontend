@@ -9,6 +9,10 @@ const authService = {
     const response = await api.post("/auth/signup", user);
     return response.data;
   },
+  signOut: async () => {
+    const response = await api.post("/auth/signout");
+    return response.data;
+  },
   getMe: async () => {
     const response = await api.get("/auth/me");
     return response.data;

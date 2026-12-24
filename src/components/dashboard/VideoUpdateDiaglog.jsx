@@ -33,6 +33,7 @@ export default function VideoUpdateDiaglog({
   const thumbnailInputRef = useRef(null);
 
   const [isUpdating, setIsUpdating] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
 
   // Fill form with existing video information
   useEffect(() => {
@@ -46,6 +47,7 @@ export default function VideoUpdateDiaglog({
     setThumbnailFile(null);
     setVideoPreview("");
     setThumbnailPreview("");
+    setUploadProgress(0);
   }, [open, video]);
 
   useEffect(() => {
@@ -92,6 +94,7 @@ export default function VideoUpdateDiaglog({
 
     try {
       setIsUpdating(true);
+      setUploadProgress(0);
 
       await dashboardVideoService.updateVideo(
         video.id,
@@ -101,14 +104,19 @@ export default function VideoUpdateDiaglog({
           visibility,
         },
         videoFile,
-        thumbnailFile
+        thumbnailFile,
+        (progress) => {
+          setUploadProgress(progress);
+        }
       );
 
+      setUploadProgress(100);
       await onUpdated();
 
       toast.success("Video updated successfully.");
       onClose();
     } catch (error) {
+      setUploadProgress(0);
       toast.error(
         error.response?.data?.message ||
           "Failed to update video."
@@ -245,6 +253,33 @@ export default function VideoUpdateDiaglog({
               disabled={isUpdating}
               className="hidden"
             />
+
+            {isUpdating && (
+              <div
+                aria-live="polite"
+                className="rounded-xl border border-line bg-surface p-4"
+              >
+                <div className="mb-3 flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-2">
+                    <Loader2 className="size-4 animate-spin text-primary" />
+                    <p className="text-sm font-medium text-ink">
+                      Uploading your files...
+                    </p>
+                  </div>
+
+                  <span className="text-sm font-medium text-ink">
+                    {uploadProgress}%
+                  </span>
+                </div>
+
+                <div className="h-2 overflow-hidden rounded-full bg-surface-strong">
+                  <div
+                    className="h-full rounded-full bg-primary transition-[width] duration-200"
+                    style={{ width: `${uploadProgress}%` }}
+                  />
+                </div>
+              </div>
+            )}
 
             {/* Title */}
             <div className="space-y-2">

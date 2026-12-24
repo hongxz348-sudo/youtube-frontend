@@ -4,6 +4,7 @@ import {
   LayoutDashboard,
   LogOut,
   Moon,
+  PanelLeft,
   Search,
   Sun,
   Upload,
@@ -25,21 +26,43 @@ import { cn } from "@/lib/utils";
 import { useAuthContext } from "@/contexts/AuthContext";
 import splitUsername from "@/utils/splitUsername";
 
-export default function Header({ query, onQueryChange, dark, onToggleTheme }) {
+export default function Header({
+  query,
+  onQueryChange,
+  dark,
+  onToggleTheme,
+  onToggleAside,
+  asideOpen,
+}) {
   const navigate = useNavigate();
   const [mobileSearch, setMobileSearch] = useState(false);
   const { user, logout, isLoading } = useAuthContext();
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-base/90 backdrop-blur-sm">
-      <div className="mx-auto w-full max-w-[1600px] px-3 sm:px-6">
-        <div className="flex h-16 items-center gap-2 sm:gap-4">
+      <div className="mx-auto w-full max-w-[1600px] px-0 sm:px-0">
+        <div className="flex h-16 items-center gap-1 sm:gap-4">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="h-11 w-11 shrink-0 self-center rounded-xl"
+            onClick={onToggleAside}
+            aria-label={asideOpen ? "Collapse navigation" : "Open navigation"}
+            aria-expanded={asideOpen}
+          >
+            <PanelLeft className="size-5" />
+          </Button>
+
           <button
             onClick={() => navigate("/")}
-            className="flex w-70 shrink-0 items-center gap-2 rounded-xl transition-opacity hover:opacity-80"
+            className={cn(
+              "w-auto shrink-0 items-center gap-2 rounded-xl transition-opacity hover:opacity-80 sm:flex sm:w-70",
+              mobileSearch ? "hidden" : "flex",
+            )}
             aria-label="Stream Hub home"
           >
-            <span className="whitespace-nowrap text-2xl font-bold tracking-tight text-ink">
+            <span className="whitespace-nowrap text-xl font-bold tracking-tight text-ink sm:text-2xl">
               Stream{" "}
               <span className="bg-linear-to-r from-blue-500 to-violet-500 bg-clip-text font-extrabold text-transparent">
                 Hub
@@ -55,8 +78,10 @@ export default function Header({ query, onQueryChange, dark, onToggleTheme }) {
               navigate("/");
             }}
             className={cn(
-              "absolute inset-x-3 top-2 z-10 h-12 items-center sm:relative sm:inset-auto sm:z-auto sm:mx-auto sm:flex sm:h-10 sm:max-w-2xl sm:flex-1",
-              mobileSearch ? "flex" : "hidden",
+              "relative z-auto h-12 w-full items-center sm:mx-auto sm:flex sm:h-10 sm:max-w-2xl sm:flex-1",
+              mobileSearch
+                ? "flex animate-in fade-in-0 slide-in-from-right-8 duration-300 ease-out motion-reduce:animate-none"
+                : "hidden",
             )}
           >
             <input
@@ -88,7 +113,12 @@ export default function Header({ query, onQueryChange, dark, onToggleTheme }) {
           </form>
 
           {/* Header Actions */}
-          <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:ml-0 sm:gap-2">
+          <div
+            className={cn(
+              "ml-auto shrink-0 items-center gap-0.5 sm:ml-0 sm:flex sm:gap-2",
+              mobileSearch ? "hidden" : "flex",
+            )}
+          >
             {/* Mobile Search */}
             <Button
               variant="ghost"
@@ -189,11 +219,11 @@ export default function Header({ query, onQueryChange, dark, onToggleTheme }) {
                 asChild
                 variant="outline"
                 size="sm"
-                className="flex items-center justify-center rounded-full font-medium"
+                className="flex items-center justify-center rounded-full px-2 font-medium sm:px-3"
               >
                 <Link to="/login">
-                  <CircleUserRound className="mr-1 h-5 w-4" />
-                  Sign in
+                  <CircleUserRound className="h-5 w-4 sm:mr-1" />
+                  <span className="hidden sm:inline">Sign in</span>
                 </Link>
               </Button>
             )}

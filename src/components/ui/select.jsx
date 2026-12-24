@@ -75,36 +75,38 @@ SelectScrollDownButton.displayName =
 // Select Content
 const SelectContent = React.forwardRef(
   ({ className, children, position = "popper", ...props }, ref) => (
-    <SelectPrimitive.Content
-      ref={ref}
-      position={position}
-      sideOffset={5}
-      avoidCollisions={true}
-      collisionPadding={8}
-      className={cn(
-        "relative z-[60] max-h-[var(--radix-select-content-available-height)] min-w-[8rem] overflow-hidden rounded-xl border border-line bg-base text-ink shadow-xl shadow-black/5 outline-none",
-        "data-[state=open]:animate-in data-[state=open]:fade-in-0",
-        "data-[state=closed]:animate-out data-[state=closed]:fade-out-0",
-        position === "popper" &&
-          "data-[side=bottom]:translate-y-1 data-[side=top]:-translate-y-1",
-        className,
-      )}
-      {...props}
-    >
-      <SelectScrollUpButton />
-
-      <SelectPrimitive.Viewport
+    <SelectPrimitive.Portal>
+      <SelectPrimitive.Content
+        ref={ref}
+        position={position}
+        sideOffset={5}
+        avoidCollisions={true}
+        collisionPadding={8}
         className={cn(
-          "w-full max-h-[var(--radix-select-content-available-height)] overflow-y-auto p-1",
+          "relative z-[60] max-h-[var(--radix-select-content-available-height)] min-w-[8rem] overflow-hidden rounded-xl border border-line bg-base text-ink shadow-xl shadow-black/5 outline-none",
+          "data-[state=open]:animate-in data-[state=open]:fade-in-0",
+          "data-[state=closed]:animate-out data-[state=closed]:fade-out-0",
           position === "popper" &&
-            "min-w-[var(--radix-select-trigger-width)]",
+            "data-[side=bottom]:translate-y-1 data-[side=top]:-translate-y-1",
+          className,
         )}
+        {...props}
       >
-        {children}
-      </SelectPrimitive.Viewport>
+        <SelectScrollUpButton />
 
-      <SelectScrollDownButton />
-    </SelectPrimitive.Content>
+        <SelectPrimitive.Viewport
+          className={cn(
+            "w-full max-h-[var(--radix-select-content-available-height)] overflow-y-auto p-1",
+            position === "popper" &&
+              "min-w-[var(--radix-select-trigger-width)]",
+          )}
+        >
+          {children}
+        </SelectPrimitive.Viewport>
+
+        <SelectScrollDownButton />
+      </SelectPrimitive.Content>
+    </SelectPrimitive.Portal>
   ),
 );
 

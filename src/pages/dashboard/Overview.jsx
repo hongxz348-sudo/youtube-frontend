@@ -1,4 +1,6 @@
 import {
+  Heart,
+  MessageCircle,
   Eye,
   EyeOff,
   FileVideo,
@@ -7,10 +9,14 @@ import {
   Users,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useState } from "react";
 
+import VisibleBadge from "@/components/dashboard/VisibleBadge";
 import ScrollReveal from "@/components/shared/ScrollReveal";
 import useDashboardStatistics from "@/hooks/useDashboardStatistics";
 import useRecentVideos from "@/hooks/useRecentVideos";
+import PerformanceChart from "@/components/dashboard/PerformanceChart";
+import formatDate from "@/utils/formatDate";
 
 const resolveAssetUrl = (path) => {
   if (!path) return "";
@@ -19,6 +25,7 @@ const resolveAssetUrl = (path) => {
 };
 
 const Overview = () => {
+  const [metric, setMetric] = useState("views");
   const {
     statistics,
     isLoading: isStatisticsLoading,
@@ -29,13 +36,18 @@ const Overview = () => {
     isLoading: isRecentVideosLoading,
     error: recentVideosError,
   } = useRecentVideos();
-
   const stats = [
     {
       label: "Total videos",
       value: statistics.totalVideos,
       icon: FileVideo,
       color: "bg-blue-500/10 text-blue-600",
+    },
+    {
+      label: "Total views",
+      value: statistics.totalViews,
+      icon: Eye,
+      color: "bg-indigo-500/10 text-indigo-600",
     },
     {
       label: "Public videos",
@@ -53,6 +65,27 @@ const Overview = () => {
       label: "Private videos",
       value: statistics.privateVideos,
       icon: LockKeyhole,
+      color: "bg-violet-500/10 text-violet-600",
+    },
+  ];
+
+  const engagementStats = [
+    {
+      label: "Total Video likes",
+      value: statistics.totalLikes ?? 0,
+      icon: Heart,
+      color: "bg-pink-500/10 text-pink-600",
+    },
+    {
+      label: "Total Comments",
+      value: statistics.totalComments ?? 0,
+      icon: MessageCircle,
+      color: "bg-cyan-500/10 text-cyan-600",
+    },
+    {
+      label: "Total Subscribers",
+      value: statistics.subscriberCount ?? 0,
+      icon: Users,
       color: "bg-violet-500/10 text-violet-600",
     },
   ];
@@ -85,7 +118,7 @@ const Overview = () => {
         </div>
       )}
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {stats.map(({ label, value, icon: Icon, color }, index) => (
           <ScrollReveal key={label} delay={index * 80}>
             <div className="rounded-xl border border-line bg-surface p-5 shadow-sm">
@@ -104,6 +137,76 @@ const Overview = () => {
               </div>
             </div>
           </ScrollReveal>
+        ))}
+      </div>
+
+      <ScrollReveal className="mt-8">
+        <section className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
+          <div className="flex flex-col gap-4 border-b border-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <div>
+              <h2 className="font-semibold text-ink">Video performance</h2>
+              <p className="mt-1 text-xs text-ink-soft">
+                Performance across your owned videos over time
+              </p>
+            </div>
+
+            <div className="flex rounded-lg border border-line bg-base p-1">
+              {[
+                { value: "views", label: "Views" },
+                { value: "likes", label: "Likes" },
+                { value: "comments", label: "Comments" },
+              ].map((item) => (
+                <button
+                  key={item.value}
+                  type="button"
+                  onClick={() => setMetric(item.value)}
+                  className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                    metric === item.value
+                      ? "bg-[#204BFE] text-white"
+                      : "text-ink-soft hover:bg-surface-strong hover:text-ink"
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="p-5 sm:p-6">
+            {isStatisticsLoading ? (
+              <div className="h-72 animate-pulse rounded-xl bg-surface-strong" />
+            ) : (
+              <PerformanceChart
+                videos={statistics.videoPerformance ?? []}
+                metric={metric}
+              />
+            )}
+          </div>
+        </section>
+      </ScrollReveal>
+
+      <div className="mt-8 grid gap-4 sm:grid-cols-3">
+        {engagementStats.map(({ label, value, icon: Icon, color }) => (
+          <div
+            key={label}
+            className="rounded-xl border border-line bg-surface p-5 shadow-sm"
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-ink-soft">{label}</p>
+                <p className="mt-2 text-2xl font-semibold text-ink">
+                  {isStatisticsLoading
+                    ? "—"
+                    : Number(value).toLocaleString()}
+                </p>
+              </div>
+              <div
+                className={`flex size-10 items-center justify-center rounded-xl ${color}`}
+              >
+                <Icon className="size-5" />
+              </div>
+            </div>
+          </div>
         ))}
       </div>
 
@@ -158,9 +261,16 @@ const Overview = () => {
                   <p className="truncate text-sm font-medium text-ink">
                     {video.title}
                   </p>
-                  <p className="mt-1 text-xs text-ink-soft">
-                    {video.visibility || "PUBLIC"}
-                  </p>
+                  <div className="mt-2 flex items-center justify-between gap-2">
+                    <VisibleBadge visibility={video.visibility} />
+                    <span className="flex shrink-0 items-center gap-1 text-xs text-ink-soft">
+                      <Eye className="size-3.5" />
+                      {Number(video.viewCount ?? 0).toLocaleString()}
+                    </span>
+                  </div>
+                  <div className="mt-2 text-xs text-ink-soft">
+                    Created {formatDate(video.createdAt)}
+                  </div>
                 </div>
               </Link>
             ))}

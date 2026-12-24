@@ -1,14 +1,13 @@
-import { BrowserRouter } from "react-router-dom";
 import { Toaster } from "@/components/ui/toast";
 import AppRoutes from "./routes/AppRoutes";
+import PersistentPlayer from "@/components/layout/PersistentPlayer";
 
 
 export default function App() {
   return (
     <>
-      <BrowserRouter>
-        <AppRoutes />
-      </BrowserRouter>
+      <AppRoutes />
+      <PersistentPlayer />
 
       <Toaster />
     </>

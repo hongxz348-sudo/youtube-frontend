@@ -39,7 +39,7 @@ export const Pagination = ({ currentPage, totalPages, onPageChange }) => {
 
   return (
     <nav
-      aria-label="Video pagination"
+      aria-label="Pagination"
       className="flex items-center justify-center gap-1 border-t border-line px-4 py-4"
     >
       <button

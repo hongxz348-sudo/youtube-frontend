@@ -27,37 +27,37 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [validate, setValidate] = useState({});
 
-  const submit = async (e) => {
-    e.preventDefault();
-  
-
-    const validationErrors = validateLogin({ email, password });
-    setValidate(validationErrors);
-
-    if (Object.keys(validationErrors).length > 0) return;
+    const submit = async (e) => {
+      e.preventDefault();
     
-    const toastId = toast.loading("Signing in...");
-    try {
-      const response = await signIn({
-        email: email.trim(),
-        password,
-      });
-      if (response) {
-        localStorage.setItem("token", response?.token);
-      }
-      setIsLogged(true);
-      toast.success("Signed in successfully!", {
-        id: toastId,
-      });
 
-      navigate("/");
-    } catch (err) {
-      console.log(err);
-      toast.error("Sign in failed.", {
-        id: toastId,
-      });
-    }
-  };
+      const validationErrors = validateLogin({ email, password });
+      setValidate(validationErrors);
+
+      if (Object.keys(validationErrors).length > 0) return;
+      
+      const toastId = toast.loading("Signing in...");
+      try {
+        const response = await signIn({
+          email: email.trim(),
+          password,
+        });
+        if (response) {
+          localStorage.setItem("token", response?.token);
+        }
+        setIsLogged(true);
+        toast.success("Signed in successfully!", {
+          id: toastId,
+        });
+
+        navigate("/");
+      } catch (err) {
+        console.log(err);
+        toast.error("Sign in failed.", {
+          id: toastId,
+        });
+      }
+    };
 
   return (
     <main className="flex min-h-dvh items-center justify-center bg-base px-4 py-4">
@@ -222,14 +222,6 @@ export default function Login() {
             Back to StreamHub
           </Link>
         </div>
-
-        {/* Developer Credit */}
-        <p className="mt-4 text-center text-xs text-ink-soft">
-          Developed by{" "}
-          <span className="font-semibold tracking-wide text-ink uppercase">
-            Kheng Menghong
-          </span>
-        </p>
       </div>
     </main>
   );

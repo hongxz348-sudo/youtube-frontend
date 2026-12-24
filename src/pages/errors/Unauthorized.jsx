@@ -21,7 +21,7 @@ export default function Unauthorized() {
           You don't have access
         </h1>
 
-        <p className="mx-auto mt-4 max-w-md text-sm leading-6 text-ink-soft sm:text-base">
+        <p className="mx-auto mt-4 max-w-md text-sm leading-6 text-ink-soft! sm:text-base">
           This page is restricted to authorized users. Sign in with an account
           that has permission, or return to the home page.
         </p>
