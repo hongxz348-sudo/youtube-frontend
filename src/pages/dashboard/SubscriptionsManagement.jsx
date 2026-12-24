@@ -20,7 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import useDashboardSubscriptions from "@/hooks/useDashboardSubscriptions";
+import useDashboardSubscriptions from "@/hooks/dashboard/useDashboardSubscriptions";
 import Pagination from "@/pages/dashboard/Pagination";
 import formatDate from "@/utils/formatDate";
 

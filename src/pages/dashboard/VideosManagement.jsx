@@ -24,7 +24,7 @@ import DeleteVideoDialog from "@/components/dashboard/DeleteVideoDialog";
 import VideoUpdateDiaglog from "@/components/dashboard/VideoUpdateDiaglog";
 import VisibleBadge from "@/components/dashboard/VisibleBadge";
 import ScrollReveal from "@/components/shared/ScrollReveal";
-import useDashboardVideos from "@/hooks/useDashboardVideos";
+import useDashboardVideos from "@/hooks/dashboard/useDashboardVideos";
 import formatDate from "@/utils/formatDate";
 import Pagination from "@/pages/dashboard/Pagination";
 

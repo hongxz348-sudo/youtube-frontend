@@ -13,7 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-import dashboardVideoService from "@/services/dashboardVideoService";
+import dashboardVideoService from "@/services/dashboard/dashboardVideoService";
 
 export default function VideoUpdateDiaglog({
   video,

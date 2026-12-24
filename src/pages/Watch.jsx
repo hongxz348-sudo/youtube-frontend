@@ -7,10 +7,10 @@ import {
   AvatarFallback,
   AvatarImage
 } from "@/components/ui/avatar";
-import CommentsSection from "@/components/watch/CommentsSection";
-import UpNextCard from "@/components/watch/UpNextCard";
-import VideoActions from "@/components/watch/VideoActions";
-import videoService from "@/services/videoService";
+import CommentsSection from "@/components/public/watch/CommentsSection";
+import UpNextCard from "@/components/public/watch/UpNextCard";
+import VideoActions from "@/components/public/watch/VideoActions";
+import videoService from "@/services/public/videoService";
 import { usePersistentPlayer } from "@/contexts/PersistentPlayerContext";
 
 // Convert backend path to full URL

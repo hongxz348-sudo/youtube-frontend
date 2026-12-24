@@ -13,8 +13,8 @@ import { useState } from "react";
 
 import VisibleBadge from "@/components/dashboard/VisibleBadge";
 import ScrollReveal from "@/components/shared/ScrollReveal";
-import useDashboardStatistics from "@/hooks/useDashboardStatistics";
-import useRecentVideos from "@/hooks/useRecentVideos";
+import useDashboardStatistics from "@/hooks/dashboard/useDashboardStatistics";
+import useRecentVideos from "@/hooks/dashboard/useRecentVideos";
 import PerformanceChart from "@/components/dashboard/PerformanceChart";
 import formatDate from "@/utils/formatDate";
 

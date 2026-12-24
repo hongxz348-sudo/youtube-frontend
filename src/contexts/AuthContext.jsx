@@ -1,4 +1,4 @@
-import authService from "@/services/authService";
+import authService from "@/services/auth/authService";
 
 import { createContext, useContext, useEffect, useState } from "react";
 import { toast } from "@/components/ui/toast";

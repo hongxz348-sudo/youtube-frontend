@@ -17,7 +17,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
-import useDashboardComments from "@/hooks/useDashboardComments";
+import useDashboardComments from "@/hooks/dashboard/useDashboardComments";
 import Pagination from "@/pages/dashboard/Pagination";
 import formatDate from "@/utils/formatDate";
 

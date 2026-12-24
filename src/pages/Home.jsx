@@ -2,8 +2,8 @@
 import { useEffect, useRef } from "react";
 import { useOutletContext } from "react-router-dom";
 
-import VideoCard from "@/components/home/VideoCard";
-import useVideos from "@/hooks/useVideos";
+import VideoCard from "@/components/public/home/VideoCard";
+import useVideos from "@/hooks/public/useVideos";
 import { HomeSkeleton } from "@/components/shared/HomeSkeleton";
 import EmptyState from "@/components/shared/EmptyState";
 import ScrollReveal from "@/components/shared/ScrollReveal";

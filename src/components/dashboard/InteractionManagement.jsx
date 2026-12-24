@@ -4,7 +4,7 @@ import {
   AvatarFallback,
   AvatarImage,
 } from "@/components/ui/avatar";
-import useDashboardInteractions from "@/hooks/useDashboardInteractions";
+import useDashboardInteractions from "@/hooks/dashboard/useDashboardInteractions";
 import formatDate from "@/utils/formatDate";
 
 const config = {

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Download, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import useGenerateReport from "@/hooks/useGenerateReport";
+import useGenerateReport from "@/hooks/dashboard/useGenerateReport";
 import {
   REPORT_FORMATS,
   REPORT_PERIODS,

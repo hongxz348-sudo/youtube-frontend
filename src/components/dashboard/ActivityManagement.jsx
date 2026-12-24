@@ -5,7 +5,7 @@ import {
   AvatarFallback,
   AvatarImage,
 } from "@/components/ui/avatar";
-import useDashboardActivity from "@/hooks/useDashboardActivity";
+import useDashboardActivity from "@/hooks/dashboard/useDashboardActivity";
 import formatDate from "@/utils/formatDate";
 
 function getAssetUrl(path) {
