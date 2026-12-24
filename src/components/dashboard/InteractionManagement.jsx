@@ -46,9 +46,7 @@ export default function InteractionManagement({ type }) {
     }
 
     if (type === "video-likes") {
-      return item.videoTitle
-        ? `Liked: ${item.videoTitle}`
-        : "Liked your video";
+      return "Liked your video";
     }
     
     return "Subscribed to your channel";
