@@ -1,8 +1,10 @@
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 
 import VideoCard from "@/components/public/home/VideoCard";
+import { Button } from "@/components/ui/button";
+import useCategories from "@/hooks/public/useCategories";
 import useVideos from "@/hooks/public/useVideos";
 import { HomeSkeleton } from "@/components/shared/HomeSkeleton";
 import EmptyState from "@/components/shared/EmptyState";
@@ -10,6 +12,12 @@ import ScrollReveal from "@/components/shared/ScrollReveal";
 
 export default function Home() {
   const { query } = useOutletContext();
+  const [selectedCategoryId, setSelectedCategoryId] = useState(null);
+  const {
+    categories,
+    isLoading: isCategoriesLoading,
+    error: categoriesError,
+  } = useCategories();
 
   const {
     videos,
@@ -18,7 +26,7 @@ export default function Home() {
     error,
     hasMore,
     loadMore,
-  } = useVideos(query);
+  } = useVideos(query, selectedCategoryId);
 
 
   const observerRef = useRef(null);
@@ -49,6 +57,49 @@ export default function Home() {
 
   return (
     <div className="mx-auto w-full max-w-[1600px] px-3 sm:px-6">
+      <div className="sticky top-16 z-20 -mx-3 border-b border-line bg-base/95 px-3 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+        <div
+          className="flex gap-2 overflow-x-auto pb-1"
+          aria-label="Filter videos by category"
+        >
+          <Button
+            type="button"
+            variant={selectedCategoryId === null ? "chipActive" : "chip"}
+            size="sm"
+            className="shrink-0 rounded-full"
+            onClick={() => setSelectedCategoryId(null)}
+          >
+            All
+          </Button>
+
+          {categories.map((category) => (
+            <Button
+              key={category.id}
+              type="button"
+              variant={
+                selectedCategoryId === category.id
+                  ? "chipActive"
+                  : "chip"
+              }
+              size="sm"
+              className="shrink-0 rounded-full"
+              onClick={() => setSelectedCategoryId(category.id)}
+            >
+              {category.name}
+            </Button>
+          ))}
+
+          {isCategoriesLoading && (
+            <span className="inline-flex h-8 items-center px-2 text-xs text-ink-soft">
+              Loading categories...
+            </span>
+          )}
+        </div>
+
+        {categoriesError && (
+          <p className="mt-2 text-xs text-red-500">{categoriesError}</p>
+        )}
+      </div>
 
       {isLoading ? (
         <HomeSkeleton />

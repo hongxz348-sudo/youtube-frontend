@@ -5,7 +5,7 @@ import videoService from "@/services/public/videoService";
 const PAGE_SIZE = 10;
 const DEBOUNCE_DELAY = 500;
 
-const useVideos = (keyword = "") => {
+const useVideos = (keyword = "", categoryId) => {
   
   const [videos, setVideos] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -33,21 +33,23 @@ const useVideos = (keyword = "") => {
   useEffect(() => {
     const requestId = ++requestIdRef.current;
 
-    loadingRef.current = true;
-
-    setVideos([]);
-    setPage(0);
-    setHasMore(true);
-    setError(null);
-    setIsLoading(true);
-    setIsLoadingMore(false);
-
     const fetchFirstPage = async () => {
+      await Promise.resolve();
+
+      loadingRef.current = true;
+      setVideos([]);
+      setPage(0);
+      setHasMore(true);
+      setError(null);
+      setIsLoading(true);
+      setIsLoadingMore(false);
+
       try {
         const data = await videoService.getAllVideos(
           debouncedKeyword,
           0,
-          PAGE_SIZE
+          PAGE_SIZE,
+          categoryId
         );
 
         if (requestId !== requestIdRef.current) return;
@@ -72,10 +74,10 @@ const useVideos = (keyword = "") => {
     fetchFirstPage();
 
     return () => {
-      requestIdRef.current++;
+      requestIdRef.current = requestId + 1;
       loadingRef.current = false;
     };
-  }, [debouncedKeyword, refreshKey]);
+  }, [debouncedKeyword, categoryId, refreshKey]);
 
   // 3. Load next page
   const loadMore = useCallback(async () => {
@@ -92,7 +94,8 @@ const useVideos = (keyword = "") => {
       const data = await videoService.getAllVideos(
         debouncedKeyword,
         nextPage,
-        PAGE_SIZE
+        PAGE_SIZE,
+        categoryId
       );
 
       if (requestId !== requestIdRef.current) return;
@@ -121,7 +124,7 @@ const useVideos = (keyword = "") => {
         setIsLoadingMore(false);
       }
     }
-  }, [page, hasMore, isLoading, debouncedKeyword]);
+  }, [page, hasMore, isLoading, debouncedKeyword, categoryId]);
 
   // 4. Refresh videos
   const refetch = useCallback(() => {

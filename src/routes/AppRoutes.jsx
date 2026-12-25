@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 
 import HomeLayout from "@/components/layout/HomeLayout";
+import { adminRoutes } from "@/routes/AdminRoutes";
 import { authRoutes } from "@/routes/AuthRoutes";
 import { dashboardRoutes } from "@/routes/DashboardRoutes";
 import { publicRoutes } from "@/routes/PublicRoutes";
@@ -28,6 +29,7 @@ export default function AppRoutes() {
 
         {authRoutes}
         {dashboardRoutes}
+        {adminRoutes}
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
