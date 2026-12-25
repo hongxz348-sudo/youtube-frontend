@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/select";
 
 import dashboardVideoService from "@/services/dashboard/dashboardVideoService";
+import useCategories from "@/hooks/public/useCategories";
 
 export default function VideoUpdateDiaglog({
   video,
@@ -21,9 +22,23 @@ export default function VideoUpdateDiaglog({
   onClose,
   onUpdated,
 }) {
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [visibility, setVisibility] = useState("PUBLIC");
+  const [title, setTitle] = useState(video?.title || "");
+  const [description, setDescription] = useState(
+    video?.description || "",
+  );
+  const [visibility, setVisibility] = useState(
+    video?.visibility || "PUBLIC",
+  );
+  const [categoryId, setCategoryId] = useState(
+    video?.categoryId || video?.category?.id || "",
+  );
+
+
+  const {
+    categories,
+    isLoading: isCategoriesLoading,
+    error: categoriesError,
+  } = useCategories();
 
   const [videoFile, setVideoFile] = useState(null);
   const [thumbnailFile, setThumbnailFile] = useState(null);
@@ -34,21 +49,14 @@ export default function VideoUpdateDiaglog({
 
   const [isUpdating, setIsUpdating] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
-
-  // Fill form with existing video information
-  useEffect(() => {
-    if (!open || !video) return;
-
-    setTitle(video.title || "");
-    setDescription(video.description || "");
-    setVisibility(video.visibility || "PUBLIC");
-
-    setVideoFile(null);
-    setThumbnailFile(null);
-    setVideoPreview("");
-    setThumbnailPreview("");
-    setUploadProgress(0);
-  }, [open, video]);
+  const selectedCategory = categories.find(
+    (category) => category.id === categoryId,
+  );
+  const visibilityLabel = {
+    PUBLIC: "Public",
+    UNLISTED: "Unlisted",
+    PRIVATE: "Private",
+  }[visibility];
 
   useEffect(() => {
     return () => {
@@ -92,6 +100,11 @@ export default function VideoUpdateDiaglog({
       return;
     }
 
+    if (!categoryId) {
+      toast.error("Choose a category.");
+      return;
+    }
+
     try {
       setIsUpdating(true);
       setUploadProgress(0);
@@ -102,6 +115,7 @@ export default function VideoUpdateDiaglog({
           title: title.trim(),
           description: description.trim(),
           visibility,
+          categoryId,
         },
         videoFile,
         thumbnailFile,
@@ -319,14 +333,58 @@ export default function VideoUpdateDiaglog({
                 disabled={isUpdating}
               >
                 <SelectTrigger className="h-10 w-full rounded-lg">
-                  <SelectValue />
+                  <SelectValue placeholder="Choose visibility">
+                    {visibilityLabel}
+                  </SelectValue>
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent
+                  side="bottom"
+                  avoidCollisions={false}
+                  className="z-[130]"
+                >
                   <SelectItem value="PUBLIC">Public</SelectItem>
                   <SelectItem value="UNLISTED">Unlisted</SelectItem>
                   <SelectItem value="PRIVATE">Private</SelectItem>
                 </SelectContent>
               </Select>
+            </div>
+
+            {/* Category */}
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-ink">
+                Category <span className="text-red-500">*</span>
+              </label>
+              <Select
+                value={categoryId}
+                onValueChange={setCategoryId}
+                disabled={isUpdating || isCategoriesLoading}
+              >
+                <SelectTrigger className="h-10 w-full rounded-lg">
+                  <SelectValue
+                    placeholder={
+                      isCategoriesLoading
+                        ? "Loading categories..."
+                        : "Choose a category"
+                    }
+                  >
+                    {selectedCategory?.name}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent
+                  side="bottom"
+                  avoidCollisions={false}
+                  className="z-[130]"
+                >
+                  {categories.map((category) => (
+                    <SelectItem key={category.id} value={category.id}>
+                      {category.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {categoriesError && (
+                <p className="text-sm text-red-500">{categoriesError}</p>
+              )}
             </div>
 
           </div>

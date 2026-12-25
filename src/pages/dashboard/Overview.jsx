@@ -4,6 +4,7 @@ import {
   Eye,
   EyeOff,
   FileVideo,
+  FolderTree,
   LockKeyhole,
   Upload,
   Users,
@@ -12,10 +13,12 @@ import { Link } from "react-router-dom";
 import { useState } from "react";
 
 import VisibleBadge from "@/components/dashboard/VisibleBadge";
+import { Badge } from "@/components/ui/badge";
 import ScrollReveal from "@/components/shared/ScrollReveal";
 import useDashboardStatistics from "@/hooks/dashboard/useDashboardStatistics";
 import useRecentVideos from "@/hooks/dashboard/useRecentVideos";
 import PerformanceChart from "@/components/dashboard/PerformanceChart";
+import getCategoryBadgeClass from "@/utils/categoryBadge";
 import formatDate from "@/utils/formatDate";
 
 const resolveAssetUrl = (path) => {
@@ -264,6 +267,13 @@ const Overview = () => {
                   )}
                 </div>
                 <div className="p-3">
+                  <Badge
+                    variant="secondary"
+                    className={`mb-2 gap-1 ${getCategoryBadgeClass(video.category)}`}
+                  >
+                    <FolderTree className="size-3" />
+                    {video.category?.name || "Uncategorized"}
+                  </Badge>
                   <p className="truncate text-sm font-medium text-ink">
                     {video.title}
                   </p>
@@ -328,6 +338,13 @@ const Overview = () => {
                   </div>
 
                   <div className="p-3">
+                    <Badge
+                      variant="secondary"
+                      className={`mb-2 gap-1 ${getCategoryBadgeClass(video.category)}`}
+                    >
+                      <FolderTree className="size-3" />
+                      {video.category?.name || "Uncategorized"}
+                    </Badge>
                     <div className="flex items-center justify-between gap-2">
                       <p className="truncate text-sm font-medium text-ink">
                         {video.title}

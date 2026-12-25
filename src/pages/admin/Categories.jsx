@@ -105,7 +105,9 @@ const Categories = () => {
           </p>
         </div>
 
-        <Button onClick={openCreateDialog}>
+        <Button
+          
+          onClick={openCreateDialog}>
           <Plus />
           Create category
         </Button>

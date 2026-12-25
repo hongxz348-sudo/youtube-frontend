@@ -53,7 +53,7 @@ const AdminAside = () => {
     <aside className="border-b border-line bg-surface md:fixed md:inset-y-0 md:left-0 md:z-40 md:h-screen md:w-64 md:border-b-0 md:border-r">
       <div className="flex h-full flex-col px-3 py-3 md:px-4 md:py-5">
         <Link
-          to="/admin"
+          to="/"
           className="mb-3 flex items-center gap-2 border-b border-line px-2 pb-4 pt-2 md:mb-8"
         >
           <ShieldCheck className="size-6 text-[#204BFE]" />

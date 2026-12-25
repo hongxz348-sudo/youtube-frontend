@@ -1,8 +1,9 @@
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   ExternalLink,
   FileVideo,
+  FolderTree,
   Loader2,
   Pencil,
   Search,
@@ -13,6 +14,7 @@ import { Link } from "react-router-dom";
 import { toast } from "@/components/ui/toast";
 
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import {
   Select,
   SelectContent,
@@ -26,6 +28,7 @@ import VisibleBadge from "@/components/dashboard/VisibleBadge";
 import ScrollReveal from "@/components/shared/ScrollReveal";
 import useDashboardVideos from "@/hooks/dashboard/useDashboardVideos";
 import formatDate from "@/utils/formatDate";
+import getCategoryBadgeClass from "@/utils/categoryBadge";
 import Pagination from "@/pages/dashboard/Pagination";
 
 const resolveAssetUrl = (path) => {
@@ -57,11 +60,6 @@ const VideosManagement = () => {
     currentPage,
   });
 
-  // Reset pagination when filters change
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [query, status, visibility]);
-
   const handleDelete = async (video) => {
     try {
       setDeletingId(video.id);
@@ -81,6 +79,7 @@ const VideosManagement = () => {
       setVideoToDelete(null);
     }
   };
+
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
@@ -120,14 +119,23 @@ const VideosManagement = () => {
 
               <input
                 value={query}
-                onChange={(event) => setQuery(event.target.value)}
+                onChange={(event) => {
+                  setQuery(event.target.value);
+                  setCurrentPage(1);
+                }}
                 placeholder="Search videos..."
                 className="h-10 w-full rounded-lg border border-line bg-base pl-9 pr-3 text-sm text-ink outline-none transition-colors placeholder:text-ink-soft focus:border-primary"
               />
             </div>
 
 
-            <Select value={visibility} onValueChange={setVisibility}>
+            <Select
+              value={visibility}
+              onValueChange={(value) => {
+                setVisibility(value);
+                setCurrentPage(1);
+              }}
+            >
               <SelectTrigger className="h-10 w-full rounded-lg sm:w-40">
                 <SelectValue placeholder="Visibility" />
               </SelectTrigger>
@@ -179,6 +187,13 @@ const VideosManagement = () => {
 
                     <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-ink-soft">
                       <VisibleBadge visibility={video.visibility} />
+                      <Badge
+                        variant="secondary"
+                        className={`gap-1 ${getCategoryBadgeClass(video.category)}`}
+                      >
+                        <FolderTree className="size-3" />
+                        {video.category?.name || "Uncategorized"}
+                      </Badge>
                       <span>Uploaded {formatDate(video.createdAt)}</span>
                     </div>
                   </div>
@@ -247,6 +262,7 @@ const VideosManagement = () => {
       </div>
 
       <VideoUpdateDiaglog
+        key={selectedVideo?.id || "closed"}
         video={selectedVideo}
         open={Boolean(selectedVideo)}
         onClose={() => setSelectedVideo(null)}

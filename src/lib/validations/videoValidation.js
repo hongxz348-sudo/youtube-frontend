@@ -1,4 +1,11 @@
-const validateVideo = ({ videoFile, thumbnail, title, description, visibility }) => {
+const validateVideo = ({
+  videoFile,
+  thumbnail,
+  title,
+  description,
+  visibility,
+  categoryId,
+}) => {
   const errors = {}
 
   if (!videoFile) {
@@ -29,6 +36,10 @@ const validateVideo = ({ videoFile, thumbnail, title, description, visibility })
 
   if (!["PUBLIC", "UNLISTED", "PRIVATE"].includes(visibility)) {
     errors.visibility = "Choose a valid visibility."
+  }
+
+  if (!categoryId) {
+    errors.categoryId = "Choose a category."
   }
 
   return errors

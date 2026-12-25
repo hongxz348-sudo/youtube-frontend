@@ -51,7 +51,7 @@ export default function Header({
             aria-label={asideOpen ? "Collapse navigation" : "Open navigation"}
             aria-expanded={asideOpen}
           >
-            <PanelLeft className="size-5" />
+            <PanelLeft  className="size-5" />
           </Button>
 
           <button
@@ -193,7 +193,13 @@ export default function Header({
 
                   <DropdownMenuSeparator />
 
-                  <DropdownMenuItem onSelect={() => navigate("/dashboard")}>
+                  <DropdownMenuItem
+                    onSelect={() =>
+                      user && user?.role == "ADMIN"
+                        ? navigate("/admin")
+                        : navigate("/dashboard")
+                    }
+                  >
                     <LayoutDashboard className="mr-2 h-4 w-4" />
                     Dashboard
                   </DropdownMenuItem>

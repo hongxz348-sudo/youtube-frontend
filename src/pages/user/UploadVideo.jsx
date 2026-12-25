@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/select";
 
 import validateVideo from "@/lib/validations/videoValidation";
+import useCategories from "@/hooks/public/useCategories";
 import videoService from "@/services/public/videoService";
 
 export default function UploadVideo() {
@@ -36,6 +37,12 @@ export default function UploadVideo() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [visibility, setVisibility] = useState("PUBLIC");
+  const [categoryId, setCategoryId] = useState("");
+  const {
+    categories,
+    isLoading: isCategoriesLoading,
+    error: categoriesError,
+  } = useCategories();
 
   const [errors, setErrors] = useState({});
   const [uploadStatus, setUploadStatus] = useState("idle");
@@ -117,6 +124,7 @@ export default function UploadVideo() {
       title,
       description,
       visibility,
+      categoryId,
     });
 
     setErrors(nextErrors);
@@ -135,6 +143,7 @@ export default function UploadVideo() {
             title,
             description,
             visibility,
+            categoryId,
           }),
         ],
         {
@@ -403,6 +412,56 @@ export default function UploadVideo() {
               </SelectContent>
             </Select>
 
+          </div>
+
+          {/* Category */}
+          <div className="space-y-2">
+            <Label htmlFor="category" className="text-sm text-ink">
+              Category <span className="text-red-500">*</span>
+            </Label>
+
+            <Select
+              modal={false}
+              value={categoryId}
+              onValueChange={(value) => {
+                setCategoryId(value);
+                setErrors((current) => ({
+                  ...current,
+                  categoryId: undefined,
+                }));
+              }}
+              disabled={
+                uploadStatus === "uploading" || isCategoriesLoading
+              }
+            >
+              <SelectTrigger
+                id="category"
+                className="h-10 w-full rounded-lg"
+              >
+                <SelectValue
+                  placeholder={
+                    isCategoriesLoading
+                      ? "Loading categories..."
+                      : "Choose a category"
+                  }
+                />
+              </SelectTrigger>
+
+              <SelectContent>
+                {categories.map((category) => (
+                  <SelectItem key={category.id} value={category.id}>
+                    {category.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            {errors.categoryId && (
+              <p className="text-sm text-red-500">{errors.categoryId}</p>
+            )}
+            {categoriesError && (
+              <p className="text-sm text-red-500">{categoriesError}</p>
+            )}
           </div>
 
           {/* Upload Progress */}
