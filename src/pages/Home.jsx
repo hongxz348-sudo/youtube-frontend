@@ -123,7 +123,7 @@ export default function Home() {
         </>
       )}
 
-      {isLoadingMore && (
+      {isLoadingMore && !error && (
         <div className="flex justify-center py-8">
           <div className="h-8 w-8 animate-spin rounded-full border-4 border-current border-t-transparent" />
         </div>
