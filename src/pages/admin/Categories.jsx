@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import {
   FolderTree,
-  Loader2,
   Pencil,
   Plus,
   Search,
@@ -9,6 +8,8 @@ import {
 } from "lucide-react";
 
 import CategoryDialog from "@/components/admin/CategoryDialog";
+import { TableSkeleton } from "@/components/admin/AdminSkeleton";
+import ScrollReveal from "@/components/shared/ScrollReveal";
 import DeleteCategoryDialog from "@/components/admin/DeleteCategoryDialog";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
@@ -94,6 +95,7 @@ const Categories = () => {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
+      <ScrollReveal>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-sm font-medium text-[#204BFE]">Admin</p>
@@ -112,8 +114,10 @@ const Categories = () => {
           Create category
         </Button>
       </div>
+      </ScrollReveal>
 
-      <div className="mt-8 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
+      <ScrollReveal className="mt-8">
+      <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
         <div className="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div>
             <h2 className="font-semibold text-ink">All categories</h2>
@@ -141,10 +145,7 @@ const Categories = () => {
         )}
 
         {isLoading ? (
-          <div className="flex items-center justify-center gap-2 px-6 py-16 text-sm text-ink-soft">
-            <Loader2 className="size-5 animate-spin" />
-            Loading categories...
-          </div>
+          <TableSkeleton rows={5} />
         ) : filteredCategories.length ? (
           <div className="divide-y divide-line">
             {filteredCategories.map((category) => (
@@ -203,6 +204,7 @@ const Categories = () => {
           </div>
         )}
       </div>
+      </ScrollReveal>
 
       {dialogOpen && (
         <CategoryDialog

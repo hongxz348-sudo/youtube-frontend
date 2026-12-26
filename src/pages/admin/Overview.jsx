@@ -1,7 +1,5 @@
 import {
   Eye,
-  FileText,
-  FolderTree,
   Heart,
   MessageCircle,
   RefreshCw,
@@ -22,6 +20,8 @@ import {
 } from "recharts";
 
 import useAdminOverview from "@/hooks/admin/useAdminOverview";
+import ScrollReveal from "@/components/shared/ScrollReveal";
+import { OverviewSkeleton } from "@/components/admin/AdminSkeleton";
 import formatDate from "@/utils/formatDate";
 
 
@@ -166,21 +166,7 @@ const Overview = () => {
   const { overview, isLoading, error, refetch } = useAdminOverview();
 
   if (isLoading) {
-    return (
-      <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
-        <div className="h-8 w-48 animate-pulse rounded bg-surface-strong" />
-        <div className="mt-3 h-4 w-72 animate-pulse rounded bg-surface-strong" />
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {Array.from({ length: 5 }).map((_, index) => (
-            <div
-              key={index}
-              className="h-32 animate-pulse rounded-2xl bg-surface-strong"
-            />
-          ))}
-        </div>
-        <div className="mt-6 h-96 animate-pulse rounded-2xl bg-surface-strong" />
-      </div>
-    );
+    return <OverviewSkeleton />;
   }
 
   if (error) {
@@ -203,7 +189,7 @@ const Overview = () => {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
-      <div>
+      <ScrollReveal>
         <p className="text-sm font-medium text-[#204BFE]">Admin</p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
           Overview
@@ -211,9 +197,10 @@ const Overview = () => {
         <p className="mt-2 text-sm text-ink-soft">
           Monitor platform performance and manage the platform from one place.
         </p>
-      </div>
+      </ScrollReveal>
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <ScrollReveal className="mt-8">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {metricCards.map(({ key, label, icon: Icon }) => (
           <div
             key={key}
@@ -231,8 +218,10 @@ const Overview = () => {
           </div>
         ))}
       </div>
+      </ScrollReveal>
 
-      <section className="mt-6 rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6">
+      <ScrollReveal className="mt-6">
+      <section className="rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6">
         <div>
           <h2 className="font-semibold text-ink">Platform activity</h2>
           <p className="mt-1 text-sm text-ink-soft">
@@ -243,8 +232,10 @@ const Overview = () => {
           <ActivityChart data={overview.platformActivity ?? []} />
         </div>
       </section>
+      </ScrollReveal>
 
-      <div className="mt-6 grid gap-6">
+      <ScrollReveal className="mt-6">
+      <div className="grid gap-6">
         <section className="rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6">
           <h2 className="font-semibold text-ink">Recent users</h2>
           <div className="mt-4 divide-y divide-line">
@@ -351,8 +342,7 @@ const Overview = () => {
           </div>
         </section>
       </div>
-
-     
+      </ScrollReveal>
     </div>
   );
 };

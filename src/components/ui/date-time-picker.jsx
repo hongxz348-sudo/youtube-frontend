@@ -35,6 +35,7 @@ export default function DateTimePicker({
   label,
   placeholder,
   includeTime = true,
+  align = "center",
 }) {
   const selectedDate = parseDateTime(value);
   const timeValue = selectedDate
@@ -83,17 +84,29 @@ export default function DateTimePicker({
             type="button"
             variant="outline"
             data-empty={!selectedDate}
-            className="h-10 w-full justify-start rounded-lg px-3 text-left font-normal data-[empty=true]:text-ink-soft"
+            className="h-10 w-full min-w-0 justify-start overflow-hidden rounded-lg px-3 text-left font-normal data-[empty=true]:text-ink-soft"
           />
         }
       >
-        <CalendarDays />
-        {selectedDate
-          ? format(selectedDate, includeTime ? "PPP p" : "PPP")
-          : placeholder}
+        <CalendarDays className="shrink-0" />
+        <span
+          className="min-w-0 truncate"
+          title={
+            selectedDate
+              ? format(selectedDate, includeTime ? "PPP p" : "PPP")
+              : placeholder
+          }
+        >
+          {selectedDate
+            ? format(selectedDate, includeTime ? "PP p" : "PP")
+            : placeholder}
+        </span>
       </PopoverTrigger>
 
-      <PopoverContent className="w-auto p-0">
+      <PopoverContent
+        align={align}
+        className="w-auto max-w-[calc(100vw-2rem)] p-0"
+      >
         <Calendar
           mode="single"
           selected={selectedDate}

@@ -16,8 +16,8 @@ export default function ScrollReveal({
     if (!element) return;
 
     if (!("IntersectionObserver" in window)) {
-      setIsVisible(true);
-      return;
+      const frame = requestAnimationFrame(() => setIsVisible(true));
+      return () => cancelAnimationFrame(frame);
     }
 
     const observer = new IntersectionObserver(
@@ -42,13 +42,14 @@ export default function ScrollReveal({
       ref={elementRef}
       style={{
         transitionDelay: `${delay}ms`,
-        "--reveal-distance": `${distance * 4}px`,
+        opacity: isVisible ? 1 : 0,
+        transform: isVisible
+          ? "translateY(0) scale(1)"
+          : `translateY(${distance * 4}px) scale(0.96)`,
+        willChange: "opacity, transform",
       }}
       className={cn(
-        "transition-[opacity,transform] duration-700 ease-out motion-reduce:transition-none",
-        isVisible
-          ? "translate-y-0 opacity-100"
-          : "translate-y-[var(--reveal-distance)] opacity-0",
+        "transition-[opacity,transform] duration-700 ease-out motion-reduce:transform-none motion-reduce:opacity-100 motion-reduce:transition-none",
         className,
       )}
     >

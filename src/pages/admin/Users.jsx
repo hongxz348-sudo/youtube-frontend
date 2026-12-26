@@ -11,6 +11,8 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { DetailSkeleton, TableSkeleton } from "@/components/admin/AdminSkeleton";
+import ScrollReveal from "@/components/shared/ScrollReveal";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -251,10 +253,7 @@ const UserDetailsDialog = ({ user, isLoading, error, onClose }) => {
         </div>
 
         {isLoading ? (
-          <div className="flex items-center justify-center gap-2 py-12 text-sm text-ink-soft">
-            <Loader2 className="size-5 animate-spin" />
-            Loading user...
-          </div>
+          <DetailSkeleton />
         ) : error ? (
           <p className="mt-6 rounded-xl bg-red-500/10 px-4 py-3 text-sm text-red-500">
             {error}
@@ -402,6 +401,7 @@ const Users = () => {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-10">
+      <ScrollReveal>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-sm font-medium text-[#204BFE]">Admin</p>
@@ -417,8 +417,10 @@ const Users = () => {
           Create user
         </Button>
       </div>
+      </ScrollReveal>
 
-      <div className="mt-8 overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
+      <ScrollReveal className="mt-8">
+      <div className="overflow-hidden rounded-2xl border border-line bg-surface shadow-sm">
         <div className="flex flex-col gap-3 border-b border-line p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div>
             <h2 className="font-semibold text-ink">All users</h2>
@@ -452,10 +454,7 @@ const Users = () => {
         )}
 
         {isLoading ? (
-          <div className="flex items-center justify-center gap-2 px-6 py-16 text-sm text-ink-soft">
-            <Loader2 className="size-5 animate-spin" />
-            Loading users...
-          </div>
+          <TableSkeleton rows={5} />
         ) : users.length ? (
           <div className="divide-y divide-line">
             {users.map((user) => (
@@ -551,6 +550,7 @@ const Users = () => {
           onPageChange={(currentPage) => setPage(currentPage - 1)}
         />
       </div>
+      </ScrollReveal>
 
       <UserDetailsDialog
         user={details}
